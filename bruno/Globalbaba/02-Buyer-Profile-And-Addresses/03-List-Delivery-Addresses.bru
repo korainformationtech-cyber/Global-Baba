@@ -1,0 +1,70 @@
+meta {
+  name: [PLANNED - Phase B] GET Delivery Addresses
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/addresses
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] List Buyer Delivery & Billing Addresses
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.delivery_addresses` | `DeliveryAddress` | `SELECT` | Filtered by `userId = auth.uid()` |
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "addresses": [
+      {
+        "id": "cm4addr0001xyz",
+        "userId": "{{buyerId}}",
+        "label": "Bhiwandi Fulfillment Hub",
+        "contactName": "Aarav Mehta",
+        "phone": "+919876543210",
+        "addressLine1": "Plot 14, Logistics Park Phase II",
+        "addressLine2": "NH-3 Mumbai-Nashik Highway",
+        "city": "Bhiwandi",
+        "state": "Maharashtra",
+        "postalCode": "421302",
+        "countryCode": "IN",
+        "isDefault": true,
+        "isBillingAddress": true,
+        "createdAt": "2026-12-10T10:00:00.000Z",
+        "updatedAt": "2026-12-10T10:00:00.000Z"
+      },
+      {
+        "id": "cm4addr0002uvw",
+        "userId": "{{buyerId}}",
+        "label": "Pune Plant Unit 2",
+        "contactName": "Rohan Kulkarni",
+        "phone": "+919822001122",
+        "addressLine1": "MIDC Chakan Sector 4, Shed 9",
+        "addressLine2": null,
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "410501",
+        "countryCode": "IN",
+        "isDefault": false,
+        "isBillingAddress": false,
+        "createdAt": "2026-12-11T09:15:00.000Z",
+        "updatedAt": "2026-12-11T09:15:00.000Z"
+      }
+    ]
+  }
+  ```
+}

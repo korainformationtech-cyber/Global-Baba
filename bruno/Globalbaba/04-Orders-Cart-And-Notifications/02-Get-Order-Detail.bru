@@ -1,0 +1,88 @@
+meta {
+  name: [PLANNED - Phase B] GET Buyer Order Detail
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/orders/{{orderId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] Get Single Buyer Order with Line Items
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.orders` | `Order` | `SELECT` | Filtered by `id = orderId` AND `buyerId = auth.uid()` |
+  | `public.order_items` | `OrderItem` | `SELECT` | All line items for `orderId` |
+  | `public.rfq_quotes` | `RfqQuote` | `SELECT` (optional) | Only `id` and `optionLabel` if linked (`internalVendorCode` NEVER selected) |
+
+  > Managed Sourcing Rule: If the linked `quote` is included, select only `id` and `optionLabel` — never `internalVendorCode`.
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "order": {
+      "id": "{{orderId}}",
+      "orderNumber": "GB-2026-000142",
+      "buyerId": "{{buyerId}}",
+      "rfqId": "{{rfqId}}",
+      "quote": {
+        "id": "cm4quote0001optA",
+        "optionLabel": "Globalbaba Quote Option A"
+      },
+      "status": "IN_PRODUCTION",
+      "subtotal": "319000.00",
+      "taxAmount": "57420.00",
+      "totalAmount": "376420.00",
+      "currency": "INR",
+      "shippingAddressSnapshot": {
+        "label": "Bhiwandi Fulfillment Hub",
+        "contactName": "Aarav Mehta",
+        "phone": "+919876543210",
+        "addressLine1": "Plot 14, Logistics Park Phase II",
+        "city": "Bhiwandi",
+        "state": "Maharashtra",
+        "postalCode": "421302",
+        "countryCode": "IN"
+      },
+      "trackingNumber": "GBLOG-9948120",
+      "invoiceUrl": "/buyer/orders/cm4order0001/invoice",
+      "items": [
+        {
+          "id": "cm4oi0001",
+          "orderId": "{{orderId}}",
+          "productCode": "MH-PJ-2500-PU",
+          "title": "2.5 Ton Hydraulic Hand Pallet Jack",
+          "categoryId": "material-handling",
+          "quantity": 20,
+          "unit": "Pieces",
+          "unitPrice": "15950.00",
+          "totalPrice": "319000.00"
+        }
+      ],
+      "createdAt": "2026-12-11T18:00:00.000Z",
+      "updatedAt": "2026-12-12T06:00:00.000Z"
+    }
+  }
+  ```
+
+  ## Sample `404 Not Found` Response
+
+  ```json
+  {
+    "error": "Order not found"
+  }
+  ```
+}

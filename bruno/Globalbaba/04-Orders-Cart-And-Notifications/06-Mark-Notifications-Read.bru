@@ -1,0 +1,51 @@
+meta {
+  name: [PLANNED - Phase B] PATCH Mark Notifications Read
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/buyer/notifications
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "notificationIds": [
+      "cm4notif0001",
+      "cm4notif0002"
+    ],
+    "markAll": false
+  }
+}
+
+docs {
+  # [PLANNED - Phase B] Mark Buyer Notifications as Read
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.notifications` | `Notification` | `UPDATE` | Sets `isRead = true` where `userId = auth.uid()` (enforced by policy `notifications_update_own`) |
+
+  ## Request Body Options
+  - `notificationIds` (`string[]`, optional) — Specific notification IDs owned by `auth.uid()` to mark `isRead = true`
+  - `markAll` (`boolean`, optional) — When `true`, marks all unread notifications for `auth.uid()` as read
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "updatedCount": 2,
+    "unreadCount": 0
+  }
+  ```
+}

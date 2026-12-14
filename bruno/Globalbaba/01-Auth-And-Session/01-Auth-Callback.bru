@@ -1,0 +1,64 @@
+meta {
+  name: GET Auth Callback (src/app/auth/callback/route.ts)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/auth/callback?code={{authCode}}&next=/buyer
+  body: none
+  auth: none
+}
+
+params:query {
+  code: {{authCode}}
+  next: /buyer
+}
+
+headers {
+  Accept: text/html,application/xhtml+xml
+}
+
+docs {
+  # OAuth & Email Verification Callback (`src/app/auth/callback/route.ts`)
+
+  **Status:** Existing (Phase A)
+  **Handler:** `GET(request: NextRequest)` in `src/app/auth/callback/route.ts`
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Purpose |
+  | :--- | :--- | :--- | :--- |
+  | `auth.users` | _(Supabase Auth)_ | `READ` | Exchanges PKCE/OAuth/email `code` for a verified user session |
+  | `public.users` | `User` | `UPSERT` | Synced via `on_auth_user_created` trigger & `syncBuyerUserFromAuth()` |
+  | `public.buyer_profiles` | `BuyerProfile` | `UPSERT` | Creates/updates company & `businessType` row linked to `userId` |
+
+  ## Behavior
+  1. Reads query parameters `code` and `next` from `request.nextUrl.searchParams`.
+  2. Sanitizes `next`: only relative paths starting with `/` and NOT `//` are accepted; otherwise defaults to `/buyer`.
+  3. If `code` is missing, redirects (`307`) to `/login?error=Missing+authorization+code.+Please+try+signing+in+again.`.
+  4. Calls `createSupabaseServerClient()` (`src/lib/supabase/server.ts`) and exchanges the PKCE/OAuth/email-confirmation `code` via `supabase.auth.exchangeCodeForSession(code)`.
+     - Sets Supabase SSR session cookies (`sb-<project-ref>-auth-token*`) via `cookies().set(...)`.
+  5. If exchange fails or `data.user` is missing, redirects to `/login?error=<message>`.
+  6. Calls `syncBuyerUserFromAuth(data.user)` (`src/lib/auth.ts`) in a non-fatal `try/catch` to ensure `public.users` and `public.buyer_profiles` exist even if the SQL trigger was not yet run.
+  7. Redirects to `new URL(nextPath, origin)` (default `/buyer`).
+
+  ## Sample Redirect Outcomes
+
+  ```json
+  {
+    "successRedirect": {
+      "status": 307,
+      "location": "/buyer",
+      "setCookie": "sb-<project-ref>-auth-token={{sessionCookiePlaceholder}}; Path=/; HttpOnly; SameSite=Lax"
+    },
+    "missingCodeRedirect": {
+      "status": 307,
+      "location": "/login?error=Missing+authorization+code.+Please+try+signing+in+again."
+    },
+    "invalidCodeRedirect": {
+      "status": 307,
+      "location": "/login?error=Verification+failed.+Please+sign+in+again."
+    }
+  }
+  ```
+}

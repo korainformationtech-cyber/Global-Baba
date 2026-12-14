@@ -1,0 +1,72 @@
+meta {
+  name: [PLANNED - Phase B] GET Buyer Overview KPIs
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/overview
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] Buyer Workspace Overview KPIs
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A (current starter overview lives in `src/app/buyer/page.tsx`).
+  **Auth:** Requires verified buyer session (`buyerId = auth.uid()`).
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfqs` | `Rfq` | `SELECT` / `COUNT` | Active RFQs where `buyerId = auth.uid()` and `status IN ('OPEN', 'QUOTED')` |
+  | `public.rfq_quotes` | `RfqQuote` | `SELECT` / `COUNT` | `SUBMITTED` / `SHORTLISTED` quotes on buyer's RFQs (`internalVendorCode` excluded) |
+  | `public.sourcing_threads` | `SourcingThread` | `SELECT` / `SUM` | Unread Sourcing Desk count (`unreadBuyerCount`) & recent threads |
+  | `public.orders` | `Order` | `COUNT` | Active orders where `buyerId = auth.uid()` |
+  | `public.notifications` | `Notification` | `COUNT` | Unread count (`userId = auth.uid()`, `isRead = false`) |
+  | `public.cart_items` | `CartItem` | `COUNT` | Cart item count (`userId = auth.uid()`) |
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "kpis": {
+      "activeRfqs": 3,
+      "newQuoteOptions": 5,
+      "unreadSourcingMessages": 2,
+      "activeOrders": 1,
+      "unreadNotifications": 4,
+      "cartItemsCount": 2
+    },
+    "recentQuoteOptions": [
+      {
+        "quoteId": "cm4quote0001optA",
+        "rfqId": "{{rfqId}}",
+        "rfqTitle": "2.5 Ton Hydraulic Hand Pallet Jacks",
+        "optionLabel": "Globalbaba Quote Option A",
+        "unitPrice": "15950.00",
+        "currency": "INR",
+        "moq": 10,
+        "leadTimeDays": 7,
+        "status": "SUBMITTED",
+        "createdAt": "2026-12-11T14:20:00.000Z"
+      }
+    ],
+    "recentThreads": [
+      {
+        "id": "{{threadId}}",
+        "subject": "Clarification on fork width and PU wheel grade",
+        "deskLabel": "Globalbaba Sourcing Desk",
+        "status": "WAITING_ON_BUYER",
+        "unreadBuyerCount": 1,
+        "lastMessageAt": "2026-12-11T15:05:00.000Z"
+      }
+    ]
+  }
+  ```
+}

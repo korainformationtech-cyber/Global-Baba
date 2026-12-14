@@ -1,0 +1,72 @@
+meta {
+  name: GET Buyer Profile
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/profile
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # Get Authenticated Buyer & Company Profile
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/profile/route.ts` (`GET`), while the SSR profile view/edit UI lives in `src/app/buyer/profile/page.tsx` backed by `requireBuyer()` and `updateBuyerProfileAction()`.
+  **Auth:** Requires verified buyer session (`supabase.auth.getUser()` / `Authorization: Bearer {{accessToken}}` or SSR session cookie).
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.users` | `User` | `SELECT` | Filtered by `id = auth.uid()` |
+  | `public.buyer_profiles` | `BuyerProfile` | `SELECT` | Filtered by `userId = auth.uid()` |
+
+  ## Fields Selected (`prisma/schema.prisma`)
+  - `public.users` (`User`): `id`, `email`, `phone`, `fullName`, `avatarUrl`, `role`, `status`, `onboardingCompleted`, `preferredLanguage`, `preferredCurrency`, `countryCode`
+  - `public.buyer_profiles` (`BuyerProfile`): `id`, `companyName`, `businessType`, `gstNumber`, `taxId`, `verificationStatus`, `interestedCategories`, `annualPurchaseRange`
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "user": {
+      "id": "{{buyerId}}",
+      "email": "procurement@apexlogistics.in",
+      "phone": "+919876543210",
+      "fullName": "Aarav Mehta",
+      "avatarUrl": null,
+      "role": "BUYER",
+      "status": "ACTIVE",
+      "onboardingCompleted": true,
+      "preferredLanguage": "en",
+      "preferredCurrency": "INR",
+      "countryCode": "IN"
+    },
+    "buyerProfile": {
+      "id": "bp_550e8400e29b41d4a716446655440000",
+      "companyName": "Apex Industrial Logistics Pvt Ltd",
+      "businessType": "WHOLESALER",
+      "gstNumber": "27AABCA1234D1Z5",
+      "taxId": "AABCA1234D",
+      "verificationStatus": "VERIFIED",
+      "interestedCategories": ["material-handling", "industrial-machine"],
+      "annualPurchaseRange": "INR 25L - 1Cr",
+      "updatedAt": "2026-12-12T06:15:00.000Z"
+    }
+  }
+  ```
+
+  ## Sample `401 Unauthorized` Response
+
+  ```json
+  {
+    "error": "Authentication required"
+  }
+  ```
+}

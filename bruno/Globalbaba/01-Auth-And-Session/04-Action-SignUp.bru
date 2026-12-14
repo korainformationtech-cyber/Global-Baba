@@ -1,0 +1,75 @@
+meta {
+  name: POST Server Action signUpAction (src/app/actions/auth.ts)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/signup
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: text/x-component
+  Next-Action: {{signUpActionHash}}
+}
+
+body:multipart-form {
+  fullName: Aarav Mehta
+  phone: +91 98765 43210
+  companyName: Apex Industrial Logistics Pvt Ltd
+  businessType: MANUFACTURER
+  email: procurement@company.com
+  password: {{buyerPassword}}
+  next: /buyer
+}
+
+docs {
+  # Server Action: `signUpAction` (`src/app/actions/auth.ts`)
+
+  **Status:** Existing (Phase A)
+  **Export:** `export async function signUpAction(_prevState: AuthActionState, formData: FormData): Promise<AuthActionState>`
+  **Used By:** `src/components/auth/SignupForm.tsx` via React `useActionState`
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Purpose |
+  | :--- | :--- | :--- | :--- |
+  | `auth.users` | _(Supabase Auth)_ | `INSERT` | Creates auth user via `supabase.auth.signUp()` & fires `on_auth_user_created` |
+  | `public.users` | `User` | `UPSERT` | Populated by `public.handle_new_auth_user()` trigger + `syncBuyerUserFromAuth()` |
+  | `public.buyer_profiles` | `BuyerProfile` | `UPSERT` | Stores `companyName` & `businessType` via trigger + `syncBuyerUserFromAuth()` |
+
+  > Note: `SignupForm.tsx` also supports Google OAuth via `supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "${origin}/auth/callback?next=..." } })`.
+
+  ## FormData Input Fields
+  - `fullName` (`string`, required)
+  - `email` (`string`, required)
+  - `companyName` (`string`, required)
+  - `password` (`string`, required, minimum 8 characters)
+  - `businessType` (`BusinessType`, optional — normalized via `normalizeBusinessType()`, defaults to `INDIVIDUAL` on server, `MANUFACTURER` in UI select)
+  - `phone` (`string`, optional)
+  - `next` (`string`, optional — defaults to `/buyer`)
+
+  ## Execution Flow & DB Sync
+  1. Calls `supabase.auth.signUp({ email, password, options: { emailRedirectTo, data: { full_name, company_name, business_type, phone } } })`.
+  2. `emailRedirectTo` is `${getSiteUrl()}/auth/callback?next=${encodeURIComponent(nextPath)}`.
+  3. On `auth.users` insert, PostgreSQL trigger `on_auth_user_created` executes `public.handle_new_auth_user()`, and `signUpAction` also runs `syncBuyerUserFromAuth(data.user, overrides)`.
+  4. If email confirmation is disabled (`data.session` present), sets session cookies, calls `revalidatePath("/", "layout")`, and redirects to `nextPath`.
+  5. Otherwise returns `needsEmailVerification: true`.
+
+  ## Sample `AuthActionState` Responses
+
+  ```json
+  {
+    "emailVerificationPending": {
+      "status": "success",
+      "needsEmailVerification": true,
+      "message": "Account created! Please check your email inbox and click the verification link to activate your Globalbaba buyer account."
+    },
+    "validationError": {
+      "status": "error",
+      "message": "Password must be at least 8 characters long."
+    }
+  }
+  ```
+}

@@ -1,0 +1,167 @@
+meta {
+  name: 02 - Users, BuyerProfiles & DeliveryAddresses
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+  # Identity, Buyer Profile & Address Tables (`prisma/schema.prisma`)
+
+  > Note: Documentation reference entry. `GET {{baseUrl}}` is a placeholder request target for Bruno Desktop.
+
+  ---
+
+  ## 1. `public.users` (Prisma Model: `User`)
+
+  Mirrors Supabase `auth.users` via `id` (UUID). Populated automatically by `public.handle_new_auth_user()` trigger and idempotently synced by `syncBuyerUserFromAuth()` in `src/lib/auth.ts`.
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `UUID` | `@id` (matches `auth.users.id`) |
+  | `email` | `String` | `TEXT` | `@unique`, `NOT NULL` (phone-only fallback: `<id>@phone.globalbaba.local`) |
+  | `phone` | `String?` | `TEXT` | `@unique`, nullable |
+  | `fullName` | `String?` | `TEXT` | nullable |
+  | `avatarUrl` | `String?` | `TEXT` | nullable |
+  | `role` | `UserRole` | `"UserRole"` | `@default(BUYER)`, `NOT NULL` |
+  | `status` | `AccountStatus` | `"AccountStatus"` | `@default(ACTIVE)`, `NOT NULL` |
+  | `onboardingCompleted` | `Boolean` | `BOOLEAN` | `@default(false)`, `NOT NULL` |
+  | `preferredLanguage` | `String` | `TEXT` | `@default("en")`, `NOT NULL` |
+  | `preferredCurrency` | `String` | `TEXT` | `@default("INR")`, `NOT NULL` |
+  | `countryCode` | `String` | `TEXT` | `@default("IN")`, `NOT NULL` |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+  | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL` |
+
+  **Relations:**
+  - 1:1 `buyerProfile` (`BuyerProfile?`)
+  - 1:N `deliveryAddresses` (`DeliveryAddress[]`)
+  - 1:N `rfqs` (`Rfq[]`)
+  - 1:N `sourcingThreads` (`SourcingThread[]`)
+  - 1:N `sourcingMessages` (`SourcingMessage[]`)
+  - 1:N `orders` (`Order[]`)
+  - 1:N `cartItems` (`CartItem[]`)
+  - 1:N `savedItems` (`SavedItem[]`)
+  - 1:N `notifications` (`Notification[]`)
+
+  **Indexes:**
+  - Primary Key: `users_pkey` (`id`)
+  - Unique Index: `users_email_key` (`email`)
+  - Unique Index: `users_phone_key` (`phone`)
+
+  ---
+
+  ## 2. `public.buyer_profiles` (Prisma Model: `BuyerProfile`)
+
+  Stores B2B company registration, tax/GST identifiers, verification state, and sourcing category preferences.
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` (trigger uses `bp_<uuid_without_hyphens>`) |
+  | `userId` | `String` | `UUID` | `@unique`, `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
+  | `companyName` | `String?` | `TEXT` | nullable |
+  | `businessType` | `BusinessType` | `"BusinessType"` | `@default(INDIVIDUAL)`, `NOT NULL` |
+  | `gstNumber` | `String?` | `TEXT` | nullable |
+  | `taxId` | `String?` | `TEXT` | nullable |
+  | `verificationStatus` | `VerificationStatus` | `"VerificationStatus"` | `@default(UNVERIFIED)`, `NOT NULL` |
+  | `interestedCategories` | `String[]` | `TEXT[]` | `@default([])`, `NOT NULL` |
+  | `annualPurchaseRange` | `String?` | `TEXT` | nullable |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+  | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL` |
+
+  **Indexes:**
+  - Primary Key: `buyer_profiles_pkey` (`id`)
+  - Unique Index: `buyer_profiles_userId_key` (`userId`)
+
+  ---
+
+  ## 3. `public.delivery_addresses` (Prisma Model: `DeliveryAddress`)
+
+  Stores buyer warehouse, factory, and GST billing addresses.
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `userId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
+  | `label` | `String` | `TEXT` | `NOT NULL` (e.g., `"Main Warehouse"`) |
+  | `contactName` | `String` | `TEXT` | `NOT NULL` |
+  | `phone` | `String` | `TEXT` | `NOT NULL` |
+  | `addressLine1` | `String` | `TEXT` | `NOT NULL` |
+  | `addressLine2` | `String?` | `TEXT` | nullable |
+  | `city` | `String` | `TEXT` | `NOT NULL` |
+  | `state` | `String` | `TEXT` | `NOT NULL` |
+  | `postalCode` | `String` | `TEXT` | `NOT NULL` |
+  | `countryCode` | `String` | `TEXT` | `@default("IN")`, `NOT NULL` |
+  | `isDefault` | `Boolean` | `BOOLEAN` | `@default(false)`, `NOT NULL` |
+  | `isBillingAddress` | `Boolean` | `BOOLEAN` | `@default(false)`, `NOT NULL` |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+  | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL` |
+
+  **Indexes:**
+  - Primary Key: `delivery_addresses_pkey` (`id`)
+  - Index: `delivery_addresses_userId_idx` (`userId`)
+
+  ---
+
+  ## Sample JSON Record (Buyer-Safe Projection)
+
+  ```json
+  {
+    "user": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "email": "procurement@apexlogistics.in",
+      "phone": "+919876543210",
+      "fullName": "Aarav Mehta",
+      "avatarUrl": null,
+      "role": "BUYER",
+      "status": "ACTIVE",
+      "onboardingCompleted": true,
+      "preferredLanguage": "en",
+      "preferredCurrency": "INR",
+      "countryCode": "IN",
+      "createdAt": "2026-12-10T09:30:00.000Z",
+      "updatedAt": "2026-12-12T06:15:00.000Z"
+    },
+    "buyerProfile": {
+      "id": "bp_550e8400e29b41d4a716446655440000",
+      "userId": "550e8400-e29b-41d4-a716-446655440000",
+      "companyName": "Apex Industrial Logistics Pvt Ltd",
+      "businessType": "WHOLESALER",
+      "gstNumber": "27AABCA1234D1Z5",
+      "taxId": "AABCA1234D",
+      "verificationStatus": "VERIFIED",
+      "interestedCategories": ["material-handling", "industrial-machine"],
+      "annualPurchaseRange": "INR 25L - 1Cr",
+      "createdAt": "2026-12-10T09:30:00.000Z",
+      "updatedAt": "2026-12-12T06:15:00.000Z"
+    },
+    "deliveryAddresses": [
+      {
+        "id": "cm4addr0001xyz",
+        "userId": "550e8400-e29b-41d4-a716-446655440000",
+        "label": "Bhiwandi Fulfillment Hub",
+        "contactName": "Aarav Mehta",
+        "phone": "+919876543210",
+        "addressLine1": "Plot 14, Logistics Park Phase II",
+        "addressLine2": "NH-3 Mumbai-Nashik Highway",
+        "city": "Bhiwandi",
+        "state": "Maharashtra",
+        "postalCode": "421302",
+        "countryCode": "IN",
+        "isDefault": true,
+        "isBillingAddress": true,
+        "createdAt": "2026-12-10T10:00:00.000Z",
+        "updatedAt": "2026-12-10T10:00:00.000Z"
+      }
+    ]
+  }
+  ```
+}

@@ -1,0 +1,186 @@
+meta {
+  name: 03 - RFQs, Quotes & Sourcing Desk
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+  # RFQs, Managed Quotes & Sourcing Desk Tables (`prisma/schema.prisma`)
+
+  > Note: Documentation reference entry. `GET {{baseUrl}}` is a placeholder request target for Bruno Desktop.
+
+  ---
+
+  ## Managed Sourcing Security Rule (`rfq_quotes.internalVendorCode`)
+  - Globalbaba operates a **Managed Sourcing Desk** model (`deskLabel = "Globalbaba Sourcing Desk"`).
+  - `rfq_quotes.internalVendorCode` is **strictly server/admin-only**.
+  - Column-level PostgreSQL privilege revocation is enforced in `prisma/supabase_auth_trigger.sql`:
+    `REVOKE SELECT ("internalVendorCode") ON public.rfq_quotes FROM anon, authenticated;`
+  - Every buyer-facing API/Server Component query MUST use an explicit Prisma `select` that omits `internalVendorCode` and only exposes `optionLabel` (e.g., `"Globalbaba Quote Option A"`) and commercial terms.
+
+  ---
+
+  ## 1. `public.rfqs` (Prisma Model: `Rfq`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `buyerId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
+  | `title` | `String` | `TEXT` | `NOT NULL` |
+  | `categoryId` | `String` | `TEXT` | `NOT NULL` |
+  | `subcategory` | `String?` | `TEXT` | nullable |
+  | `quantity` | `Int` | `INTEGER` | `NOT NULL` |
+  | `unit` | `String` | `TEXT` | `@default("Pieces")`, `NOT NULL` |
+  | `targetUnitPrice` | `Decimal?` | `DECIMAL(12,2)` | nullable |
+  | `currency` | `String` | `TEXT` | `@default("INR")`, `NOT NULL` |
+  | `specifications` | `String?` | `TEXT` | nullable |
+  | `attachmentUrls` | `String[]` | `TEXT[]` | `@default([])`, `NOT NULL` |
+  | `deliveryLocation` | `String?` | `TEXT` | nullable |
+  | `status` | `RfqStatus` | `"RfqStatus"` | `@default(OPEN)`, `NOT NULL` |
+  | `expiresAt` | `DateTime?` | `TIMESTAMP(3)` | nullable |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+  | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL` |
+
+  **Relations:** `buyer` (`User`), `quotes` (`RfqQuote[]`), `sourcingThreads` (`SourcingThread[]`), `orders` (`Order[]`)
+  **Indexes:**
+  - `rfqs_buyerId_status_idx` (`buyerId`, `status`)
+  - `rfqs_categoryId_idx` (`categoryId`)
+
+  ---
+
+  ## 2. `public.rfq_quotes` (Prisma Model: `RfqQuote`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Visibility |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())`, buyer-visible |
+  | `rfqId` | `String` | `TEXT` | `NOT NULL`, FK -> `rfqs.id` (`ON DELETE CASCADE`), buyer-visible |
+  | `internalVendorCode` | `String` | `TEXT` | `NOT NULL`, **SERVER/ADMIN ONLY — REVOKED from `anon` & `authenticated`** |
+  | `optionLabel` | `String` | `TEXT` | `NOT NULL` (e.g., `"Globalbaba Quote Option A"`), buyer-visible |
+  | `unitPrice` | `Decimal` | `DECIMAL(12,2)` | `NOT NULL`, buyer-visible |
+  | `currency` | `String` | `TEXT` | `@default("INR")`, `NOT NULL`, buyer-visible |
+  | `moq` | `Int` | `INTEGER` | `@default(1)`, `NOT NULL`, buyer-visible |
+  | `leadTimeDays` | `Int` | `INTEGER` | `NOT NULL`, buyer-visible |
+  | `notes` | `String?` | `TEXT` | nullable, buyer-visible |
+  | `status` | `QuoteStatus` | `"QuoteStatus"` | `@default(SUBMITTED)`, `NOT NULL`, buyer-visible |
+  | `validUntil` | `DateTime?` | `TIMESTAMP(3)` | nullable, buyer-visible |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL`, buyer-visible |
+  | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL`, buyer-visible |
+
+  **Relations:** `rfq` (`Rfq`), `orders` (`Order[]`)
+  **Indexes:**
+  - `rfq_quotes_rfqId_status_idx` (`rfqId`, `status`)
+
+  ---
+
+  ## 3. `public.sourcing_threads` (Prisma Model: `SourcingThread`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `buyerId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
+  | `rfqId` | `String?` | `TEXT` | nullable, FK -> `rfqs.id` (`ON DELETE SET NULL`) |
+  | `subject` | `String` | `TEXT` | `NOT NULL` |
+  | `deskLabel` | `String` | `TEXT` | `@default("Globalbaba Sourcing Desk")`, `NOT NULL` |
+  | `status` | `ThreadStatus` | `"ThreadStatus"` | `@default(OPEN)`, `NOT NULL` |
+  | `unreadBuyerCount` | `Int` | `INTEGER` | `@default(0)`, `NOT NULL` |
+  | `lastMessageAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+  | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL` |
+
+  **Relations:** `buyer` (`User`), `rfq` (`Rfq?`), `messages` (`SourcingMessage[]`)
+  **Indexes:**
+  - `sourcing_threads_buyerId_lastMessageAt_idx` (`buyerId`, `lastMessageAt`)
+
+  ---
+
+  ## 4. `public.sourcing_messages` (Prisma Model: `SourcingMessage`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `threadId` | `String` | `TEXT` | `NOT NULL`, FK -> `sourcing_threads.id` (`ON DELETE CASCADE`) |
+  | `senderType` | `MessageSenderType` | `"MessageSenderType"` | `NOT NULL` (`BUYER`, `SOURCING_DESK`, `SYSTEM`) |
+  | `senderUserId` | `String?` | `UUID` | nullable, FK -> `users.id` (`ON DELETE SET NULL`) |
+  | `body` | `String` | `TEXT` | `NOT NULL` |
+  | `attachmentUrls` | `String[]` | `TEXT[]` | `@default([])`, `NOT NULL` |
+  | `isRead` | `Boolean` | `BOOLEAN` | `@default(false)`, `NOT NULL` |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+
+  **Indexes:**
+  - `sourcing_messages_threadId_createdAt_idx` (`threadId`, `createdAt`)
+
+  ---
+
+  ## Sample JSON Record (Buyer-Safe Projection — `internalVendorCode` Excluded)
+
+  ```json
+  {
+    "rfq": {
+      "id": "cm4rfq0001abc",
+      "buyerId": "550e8400-e29b-41d4-a716-446655440000",
+      "title": "2.5 Ton Hydraulic Hand Pallet Jacks (Polyurethane Wheels)",
+      "categoryId": "material-handling",
+      "subcategory": "Pallet jacks",
+      "quantity": 20,
+      "unit": "Pieces",
+      "targetUnitPrice": "16500.00",
+      "currency": "INR",
+      "specifications": "Fork length 1150mm, fork width 550mm, tandem PU rollers, powder-coated steel frame.",
+      "attachmentUrls": [],
+      "deliveryLocation": "Bhiwandi, Maharashtra 421302",
+      "status": "QUOTED",
+      "expiresAt": "2027-01-15T23:59:59.000Z",
+      "createdAt": "2026-12-10T11:00:00.000Z",
+      "updatedAt": "2026-12-11T14:20:00.000Z"
+    },
+    "quotes": [
+      {
+        "id": "cm4quote0001optA",
+        "rfqId": "cm4rfq0001abc",
+        "optionLabel": "Globalbaba Quote Option A",
+        "unitPrice": "15950.00",
+        "currency": "INR",
+        "moq": 10,
+        "leadTimeDays": 7,
+        "notes": "Includes Managed QC hydraulic load test certificate and 12-month seal warranty.",
+        "status": "SUBMITTED",
+        "validUntil": "2026-12-25T23:59:59.000Z",
+        "createdAt": "2026-12-11T14:20:00.000Z",
+        "updatedAt": "2026-12-11T14:20:00.000Z"
+      }
+    ],
+    "sourcingThread": {
+      "id": "cm4thread0001",
+      "buyerId": "550e8400-e29b-41d4-a716-446655440000",
+      "rfqId": "cm4rfq0001abc",
+      "subject": "Clarification on fork width and PU wheel grade",
+      "deskLabel": "Globalbaba Sourcing Desk",
+      "status": "WAITING_ON_BUYER",
+      "unreadBuyerCount": 1,
+      "lastMessageAt": "2026-12-11T15:05:00.000Z",
+      "messages": [
+        {
+          "id": "cm4msg0001",
+          "threadId": "cm4thread0001",
+          "senderType": "SOURCING_DESK",
+          "senderUserId": null,
+          "body": "We have shared Globalbaba Quote Option A with heavy-duty PU tandem rollers.",
+          "attachmentUrls": [],
+          "isRead": false,
+          "createdAt": "2026-12-11T15:05:00.000Z"
+        }
+      ]
+    }
+  }
+  ```
+}

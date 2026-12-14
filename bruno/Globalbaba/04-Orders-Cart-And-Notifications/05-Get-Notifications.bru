@@ -1,0 +1,68 @@
+meta {
+  name: [PLANNED - Phase B] GET Buyer Notifications
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/notifications
+  body: none
+  auth: none
+}
+
+params:query {
+  ~unreadOnly: true
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] List Buyer Notifications
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.notifications` | `Notification` | `SELECT` | Filtered by `userId = auth.uid()`, indexed on `(userId, isRead, createdAt)` |
+
+  ## Notification Types (`NotificationType`)
+  - `QUOTE_RECEIVED`
+  - `MESSAGE_RECEIVED`
+  - `ORDER_UPDATE`
+  - `VERIFICATION_UPDATE`
+  - `SYSTEM`
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "unreadCount": 2,
+    "notifications": [
+      {
+        "id": "cm4notif0001",
+        "userId": "{{buyerId}}",
+        "type": "QUOTE_RECEIVED",
+        "title": "New Globalbaba Quote Option Ready",
+        "body": "Globalbaba Sourcing Desk added Option A for your 2.5 Ton Pallet Jack RFQ.",
+        "href": "/buyer/rfqs",
+        "isRead": false,
+        "createdAt": "2026-12-11T14:21:00.000Z"
+      },
+      {
+        "id": "cm4notif0002",
+        "userId": "{{buyerId}}",
+        "type": "MESSAGE_RECEIVED",
+        "title": "New reply from Globalbaba Sourcing Desk",
+        "body": "Updated specifications shared for PU tandem rollers.",
+        "href": "/buyer/rfqs",
+        "isRead": false,
+        "createdAt": "2026-12-11T15:06:00.000Z"
+      }
+    ]
+  }
+  ```
+}

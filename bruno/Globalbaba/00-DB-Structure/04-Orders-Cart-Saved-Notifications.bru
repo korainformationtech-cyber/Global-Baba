@@ -1,0 +1,198 @@
+meta {
+  name: 04 - Orders, OrderItems, Cart, Saved & Notifications
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+  # Commerce, Cart, Saved Items & Notification Tables (`prisma/schema.prisma`)
+
+  > Note: Documentation reference entry. `GET {{baseUrl}}` is a placeholder request target for Bruno Desktop.
+
+  ---
+
+  ## 1. `public.orders` (Prisma Model: `Order`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `orderNumber` | `String` | `TEXT` | `@unique`, `NOT NULL` |
+  | `buyerId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
+  | `rfqId` | `String?` | `TEXT` | nullable, FK -> `rfqs.id` (`ON DELETE SET NULL`) |
+  | `quoteId` | `String?` | `TEXT` | nullable, FK -> `rfq_quotes.id` (`ON DELETE SET NULL`) |
+  | `status` | `OrderStatus` | `"OrderStatus"` | `@default(PENDING_PAYMENT)`, `NOT NULL` |
+  | `subtotal` | `Decimal` | `DECIMAL(12,2)` | `NOT NULL` |
+  | `taxAmount` | `Decimal` | `DECIMAL(12,2)` | `@default(0)`, `NOT NULL` |
+  | `totalAmount` | `Decimal` | `DECIMAL(12,2)` | `NOT NULL` |
+  | `currency` | `String` | `TEXT` | `@default("INR")`, `NOT NULL` |
+  | `shippingAddressSnapshot` | `Json?` | `JSONB` | nullable |
+  | `trackingNumber` | `String?` | `TEXT` | nullable |
+  | `invoiceUrl` | `String?` | `TEXT` | nullable |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+  | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL` |
+
+  **Indexes:**
+  - `orders_orderNumber_key` (`orderNumber`) — unique
+  - `orders_buyerId_status_idx` (`buyerId`, `status`)
+
+  ---
+
+  ## 2. `public.order_items` (Prisma Model: `OrderItem`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `orderId` | `String` | `TEXT` | `NOT NULL`, FK -> `orders.id` (`ON DELETE CASCADE`) |
+  | `productCode` | `String?` | `TEXT` | nullable |
+  | `title` | `String` | `TEXT` | `NOT NULL` |
+  | `categoryId` | `String?` | `TEXT` | nullable |
+  | `quantity` | `Int` | `INTEGER` | `NOT NULL` |
+  | `unit` | `String` | `TEXT` | `@default("Pieces")`, `NOT NULL` |
+  | `unitPrice` | `Decimal` | `DECIMAL(12,2)` | `NOT NULL` |
+  | `totalPrice` | `Decimal` | `DECIMAL(12,2)` | `NOT NULL` |
+
+  **Indexes:**
+  - `order_items_orderId_idx` (`orderId`)
+
+  ---
+
+  ## 3. `public.cart_items` (Prisma Model: `CartItem`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `userId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
+  | `productId` | `String` | `TEXT` | `NOT NULL` |
+  | `title` | `String` | `TEXT` | `NOT NULL` |
+  | `categoryId` | `String?` | `TEXT` | nullable |
+  | `quantity` | `Int` | `INTEGER` | `@default(1)`, `NOT NULL` |
+  | `unitPrice` | `Decimal` | `DECIMAL(12,2)` | `NOT NULL` |
+  | `currency` | `String` | `TEXT` | `@default("INR")`, `NOT NULL` |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+  | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL` |
+
+  **Constraints & Indexes:**
+  - Unique: `cart_items_userId_productId_key` (`userId`, `productId`)
+  - Index: `cart_items_userId_idx` (`userId`)
+
+  ---
+
+  ## 4. `public.saved_items` (Prisma Model: `SavedItem`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `userId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
+  | `itemType` | `SavedItemType` | `"SavedItemType"` | `NOT NULL` (`PRODUCT`, `CATEGORY`, `SOURCING_OPTION`) |
+  | `itemKey` | `String` | `TEXT` | `NOT NULL` |
+  | `title` | `String` | `TEXT` | `NOT NULL` |
+  | `categoryId` | `String?` | `TEXT` | nullable |
+  | `metadata` | `Json?` | `JSONB` | nullable |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+
+  **Constraints & Indexes:**
+  - Unique: `saved_items_userId_itemType_itemKey_key` (`userId`, `itemType`, `itemKey`)
+  - Index: `saved_items_userId_idx` (`userId`)
+
+  ---
+
+  ## 5. `public.notifications` (Prisma Model: `Notification`)
+
+  | Field | Prisma Type | Postgres Type | Constraints / Defaults |
+  | :--- | :--- | :--- | :--- |
+  | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `userId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
+  | `type` | `NotificationType` | `"NotificationType"` | `NOT NULL` |
+  | `title` | `String` | `TEXT` | `NOT NULL` |
+  | `body` | `String` | `TEXT` | `NOT NULL` |
+  | `href` | `String?` | `TEXT` | nullable |
+  | `isRead` | `Boolean` | `BOOLEAN` | `@default(false)`, `NOT NULL` |
+  | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
+
+  **Indexes:**
+  - `notifications_userId_isRead_createdAt_idx` (`userId`, `isRead`, `createdAt`)
+
+  ---
+
+  ## Sample JSON Records
+
+  ```json
+  {
+    "order": {
+      "id": "cm4order0001",
+      "orderNumber": "GB-2026-000142",
+      "buyerId": "550e8400-e29b-41d4-a716-446655440000",
+      "rfqId": "cm4rfq0001abc",
+      "quoteId": "cm4quote0001optA",
+      "status": "CONFIRMED",
+      "subtotal": "319000.00",
+      "taxAmount": "57420.00",
+      "totalAmount": "376420.00",
+      "currency": "INR",
+      "shippingAddressSnapshot": {
+        "label": "Bhiwandi Fulfillment Hub",
+        "city": "Bhiwandi",
+        "state": "Maharashtra",
+        "postalCode": "421302",
+        "countryCode": "IN"
+      },
+      "trackingNumber": "GBLOG-9948120",
+      "invoiceUrl": "/buyer/orders/cm4order0001/invoice",
+      "items": [
+        {
+          "id": "cm4oi0001",
+          "orderId": "cm4order0001",
+          "productCode": "MH-PJ-2500-PU",
+          "title": "2.5 Ton Hydraulic Hand Pallet Jack",
+          "categoryId": "material-handling",
+          "quantity": 20,
+          "unit": "Pieces",
+          "unitPrice": "15950.00",
+          "totalPrice": "319000.00"
+        }
+      ]
+    },
+    "cartItem": {
+      "id": "cm4cart0001",
+      "userId": "550e8400-e29b-41d4-a716-446655440000",
+      "productId": "led-highbay-150w",
+      "title": "150W Industrial UFO LED High-Bay Lamp",
+      "categoryId": "lights-lighting",
+      "quantity": 15,
+      "unitPrice": "3200.00",
+      "currency": "INR"
+    },
+    "savedItem": {
+      "id": "cm4saved0001",
+      "userId": "550e8400-e29b-41d4-a716-446655440000",
+      "itemType": "CATEGORY",
+      "itemKey": "gym-equipments",
+      "title": "Commercial Gym Equipments",
+      "categoryId": "gym-equipments",
+      "metadata": {
+        "source": "showcase"
+      }
+    },
+    "notification": {
+      "id": "cm4notif0001",
+      "userId": "550e8400-e29b-41d4-a716-446655440000",
+      "type": "QUOTE_RECEIVED",
+      "title": "New Globalbaba Quote Option Ready",
+      "body": "Globalbaba Sourcing Desk added Option A for your 2.5 Ton Pallet Jack RFQ.",
+      "href": "/buyer/rfqs",
+      "isRead": false,
+      "createdAt": "2026-12-11T14:21:00.000Z"
+    }
+  }
+  ```
+}

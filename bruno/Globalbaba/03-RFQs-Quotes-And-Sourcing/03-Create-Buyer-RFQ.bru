@@ -1,0 +1,88 @@
+meta {
+  name: POST Create Buyer RFQ
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/buyer/rfqs
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "title": "2.5 Ton Hydraulic Hand Pallet Jacks (Polyurethane Wheels)",
+    "categoryId": "material-handling",
+    "subcategory": "Pallet jacks",
+    "quantity": 20,
+    "unit": "Pieces",
+    "targetUnitPrice": 16500,
+    "currency": "INR",
+    "specifications": "Fork length 1150mm, fork width 550mm, tandem PU rollers, powder-coated steel frame.",
+    "attachmentUrls": [],
+    "deliveryLocation": "Bhiwandi, Maharashtra 421302",
+    "expiresAt": "2027-01-15T23:59:59.000Z"
+  }
+}
+
+docs {
+  # Create New Equipment RFQ
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/route.ts` (`POST`) and mirrored by the `/buyer/rfqs` form (`src/app/actions/buyer-rfqs.ts`).
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfqs` | `Rfq` | `INSERT` | Inserts new RFQ with server-enforced `buyerId = auth.uid()` and `status = 'OPEN'` |
+  | `public.sourcing_threads` | `SourcingThread` | `INSERT` (optional) | Opens initial `"Globalbaba Sourcing Desk"` thread linked via `rfqId` |
+
+  ## Request Body Fields
+  - `title` (`string`, required)
+  - `categoryId` (`string`, required — one of the 5 equipment category slugs in `src/types/shell.ts`)
+  - `subcategory` (`string?`, optional)
+  - `quantity` (`number`, required, positive integer)
+  - `unit` (`string`, optional, defaults to `"Pieces"`)
+  - `targetUnitPrice` (`number?`, optional, `Decimal(12,2)`)
+  - `currency` (`string`, optional, defaults to `"INR"`)
+  - `specifications` (`string?`, optional)
+  - `attachmentUrls` (`string[]`, optional, defaults to `[]`)
+  - `deliveryLocation` (`string?`, optional)
+  - `expiresAt` (`string?`, optional ISO-8601 timestamp)
+
+  ## Server Behavior
+  - Sets `buyerId = buyer.id` and `status = "OPEN"` on the server.
+  - Triggers a non-blocking admin email notification via `sendAdminNewRfqEmail()` (`src/lib/admin-rfq-email.ts`) to `ADMIN_NOTIFY_EMAIL` (`globalbabatravels@gmail.com`).
+  - Optionally opens an initial `SourcingThread` assigned to `"Globalbaba Sourcing Desk"`.
+
+  ## Sample `201 Created` Response
+
+  ```json
+  {
+    "rfq": {
+      "id": "cm4rfq0002def",
+      "buyerId": "{{buyerId}}",
+      "title": "2.5 Ton Hydraulic Hand Pallet Jacks (Polyurethane Wheels)",
+      "categoryId": "material-handling",
+      "subcategory": "Pallet jacks",
+      "quantity": 20,
+      "unit": "Pieces",
+      "targetUnitPrice": "16500.00",
+      "currency": "INR",
+      "specifications": "Fork length 1150mm, fork width 550mm, tandem PU rollers, powder-coated steel frame.",
+      "attachmentUrls": [],
+      "deliveryLocation": "Bhiwandi, Maharashtra 421302",
+      "status": "OPEN",
+      "expiresAt": "2027-01-15T23:59:59.000Z",
+      "createdAt": "2026-12-12T07:30:00.000Z",
+      "updatedAt": "2026-12-12T07:30:00.000Z"
+    }
+  }
+  ```
+}

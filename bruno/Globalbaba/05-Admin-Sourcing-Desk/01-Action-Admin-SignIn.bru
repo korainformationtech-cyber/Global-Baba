@@ -1,0 +1,30 @@
+meta {
+  name: POST Server Action adminSignInAction (src/app/actions/admin.ts)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/admin/login
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  email: admin@globalbaba.com
+  password: Globalbaba@Admin2026
+}
+
+docs {
+  # Admin Sourcing Desk Sign-In (`adminSignInAction`)
+
+  **Status:** `Implemented` — Server Action invoked by `src/components/admin/AdminLoginForm.tsx` on `/admin/login`.
+  **Source Files:**
+  - `src/app/actions/admin.ts` (`adminSignInAction`)
+  - `src/lib/admin-auth.ts` (`verifyAdminCredentials()`, `setAdminSessionCookie()`)
+
+  ## Behavior
+  - Verifies `email` and `password` against `ADMIN_EMAIL` / `ADMIN_PASSWORD` (defaulting to `admin@globalbaba.com` / `Globalbaba@Admin2026`) using constant-time SHA-256 comparison.
+  - Issues an HMAC-SHA256 signed `httpOnly` cookie (`gb_admin_session`, 24-hour TTL) independent of buyer Supabase Auth sessions.
+  - Redirects to `/admin` on success or returns `{ status: "error", message: "Invalid admin credentials." }`.
+}

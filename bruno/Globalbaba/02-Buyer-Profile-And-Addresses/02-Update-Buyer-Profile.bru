@@ -1,0 +1,93 @@
+meta {
+  name: PATCH Buyer Profile
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/api/buyer/profile
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "fullName": "Aarav Mehta",
+    "phone": "+919876543210",
+    "preferredLanguage": "en",
+    "preferredCurrency": "INR",
+    "countryCode": "IN",
+    "companyName": "Apex Industrial Logistics Pvt Ltd",
+    "businessType": "WHOLESALER",
+    "gstNumber": "27AABCA1234D1Z5",
+    "taxId": "AABCA1234D",
+    "interestedCategories": [
+      "material-handling",
+      "industrial-machine"
+    ],
+    "annualPurchaseRange": "INR 25L - 1Cr"
+  }
+}
+
+docs {
+  # Update Buyer & Company Profile
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/profile/route.ts` (`PATCH`) and mirrored by the `/buyer/profile` edit form (`src/app/actions/buyer-profile.ts`).
+  **Auth:** Requires verified buyer session (`auth.uid() = userId`).
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.users` | `User` | `UPDATE` | Updates `fullName`, `phone`, `preferredLanguage`, `preferredCurrency`, `countryCode` where `id = auth.uid()` |
+  | `public.buyer_profiles` | `BuyerProfile` | `UPDATE` / `UPSERT` | Updates `companyName`, `businessType`, `gstNumber`, `taxId`, `interestedCategories`, `annualPurchaseRange` where `userId = auth.uid()` |
+
+  ## Updatable Fields (`public.users` + `public.buyer_profiles`)
+  - `companyName` (`String?`)
+  - `businessType` (`BusinessType`: `MANUFACTURER`, `WHOLESALER`, `RETAILER`, `CONTRACTOR`, `INSTITUTION`, `INDIVIDUAL`)
+  - `gstNumber` (`String?`) — Indian GSTIN for B2B invoicing
+  - `taxId` (`String?`) — PAN / international tax ID
+  - `interestedCategories` (`String[]`) — Category slugs from `src/types/shell.ts`
+  - `annualPurchaseRange` (`String?`)
+  - User preferences: `fullName`, `phone`, `preferredLanguage`, `preferredCurrency`, `countryCode`
+
+  > Note: `verificationStatus` and `role` are server-managed and cannot be escalated by the buyer payload.
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "updated": true,
+    "user": {
+      "id": "{{buyerId}}",
+      "email": "procurement@apexlogistics.in",
+      "phone": "+919876543210",
+      "fullName": "Aarav Mehta",
+      "avatarUrl": null,
+      "role": "BUYER",
+      "status": "ACTIVE",
+      "onboardingCompleted": true,
+      "preferredLanguage": "en",
+      "preferredCurrency": "INR",
+      "countryCode": "IN"
+    },
+    "buyerProfile": {
+      "id": "bp_550e8400e29b41d4a716446655440000",
+      "userId": "{{buyerId}}",
+      "companyName": "Apex Industrial Logistics Pvt Ltd",
+      "businessType": "WHOLESALER",
+      "gstNumber": "27AABCA1234D1Z5",
+      "taxId": "AABCA1234D",
+      "verificationStatus": "UNVERIFIED",
+      "interestedCategories": ["material-handling", "industrial-machine"],
+      "annualPurchaseRange": "INR 25L - 1Cr",
+      "updatedAt": "2026-12-12T07:00:00.000Z"
+    }
+  }
+  ```
+}

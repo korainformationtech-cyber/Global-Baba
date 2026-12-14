@@ -1,0 +1,102 @@
+meta {
+  name: 05 - Auth Trigger, RLS Policies & Column Security
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+  # Supabase Auth Trigger, Row Level Security (RLS) & Column Locks
+
+  **Source File:** `prisma/supabase_auth_trigger.sql` (plus server fallback `syncBuyerUserFromAuth()` in `src/lib/auth.ts`).
+
+  > Note: Documentation reference entry. `GET {{baseUrl}}` is a placeholder request target for Bruno Desktop.
+
+  ---
+
+  ## 1. Auth -> Public Sync Trigger (`on_auth_user_created`)
+
+  - **Trigger:** `AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();`
+  - **Function:** `public.handle_new_auth_user()` (`LANGUAGE plpgsql SECURITY DEFINER SET search_path = public`)
+
+  ### Exact Extraction & Upsert Logic
+  1. `v_email`: `COALESCE(NEW.email, CONCAT(NEW.id::text, '@phone.globalbaba.local'))`
+  2. `v_full_name`: trimmed `raw_user_meta_data ->> 'full_name'` or `'name'` (nullable via `NULLIF(..., '')`)
+  3. `v_avatar_url`: trimmed `raw_user_meta_data ->> 'avatar_url'` or `'picture'` (nullable)
+  4. `v_phone`: trimmed `COALESCE(NEW.phone, raw_user_meta_data ->> 'phone', '')` (nullable)
+  5. `v_company_name`: trimmed `raw_user_meta_data ->> 'company_name'` (nullable)
+  6. `v_business_type`: uppercased `raw_user_meta_data ->> 'business_type'`, validated against `('MANUFACTURER', 'WHOLESALER', 'RETAILER', 'CONTRACTOR', 'INSTITUTION', 'INDIVIDUAL')`, defaulting to `'INDIVIDUAL'::public."BusinessType"`.
+  7. Upserts `public.users` (`ON CONFLICT (id) DO UPDATE`) preserving existing non-null `phone`, `fullName`, `avatarUrl`.
+  8. Upserts `public.buyer_profiles` with deterministic `id = CONCAT('bp_', REPLACE(NEW.id::text, '-', ''))` (`ON CONFLICT ("userId") DO UPDATE`), preserving existing `companyName` and upgrading `businessType` only when `companyName` transitions from `NULL` to non-null.
+
+  ### Application-Level Fallback (`src/lib/auth.ts`)
+  - `syncBuyerUserFromAuth(authUser, overrides)` runs on `/auth/callback`, `signInAction`, `signUpAction`, and `getCurrentUser()` (when `dbUser` is missing) so `public.users` and `public.buyer_profiles` stay synced even if a user existed before the SQL trigger was applied.
+
+  ---
+
+  ## 2. Row Level Security (RLS) Across All 12 Tables
+
+  `ALTER TABLE ... ENABLE ROW LEVEL SECURITY;` is enabled on all 12 tables:
+  `users`, `buyer_profiles`, `delivery_addresses`, `rfqs`, `rfq_quotes`, `sourcing_threads`, `sourcing_messages`, `orders`, `order_items`, `cart_items`, `saved_items`, `notifications`.
+
+  > Note: Prisma connects on the server as the database owner/service role, while RLS + `auth.uid()` protect against unauthorized direct browser/PostgREST access.
+
+  | Table | Policy Name(s) | Operation(s) (`TO authenticated`) | Ownership Rule |
+  | :--- | :--- | :--- | :--- |
+  | `public.users` | `users_select_own`, `users_update_own` | `SELECT`, `UPDATE` | `auth.uid() = id` |
+  | `public.buyer_profiles` | `buyer_profiles_select_own`, `buyer_profiles_update_own` | `SELECT`, `UPDATE` | `auth.uid() = "userId"` |
+  | `public.delivery_addresses` | `delivery_addresses_all_own` | `ALL` | `auth.uid() = "userId"` |
+  | `public.rfqs` | `rfqs_all_own` | `ALL` | `auth.uid() = "buyerId"` |
+  | `public.rfq_quotes` | `rfq_quotes_select_own_rfq` | `SELECT` | `EXISTS (SELECT 1 FROM public.rfqs r WHERE r.id = rfq_quotes."rfqId" AND r."buyerId" = auth.uid())` |
+  | `public.sourcing_threads` | `sourcing_threads_select_own`, `sourcing_threads_insert_own` | `SELECT`, `INSERT` | `auth.uid() = "buyerId"` |
+  | `public.sourcing_messages` | `sourcing_messages_select_own_thread`, `sourcing_messages_insert_own_thread` | `SELECT`, `INSERT` | `SELECT`: thread `"buyerId" = auth.uid()`. `INSERT`: `"senderType" = 'BUYER' AND auth.uid() = "senderUserId"` + own thread check |
+  | `public.orders` | `orders_select_own` | `SELECT` | `auth.uid() = "buyerId"` |
+  | `public.order_items` | `order_items_select_own_order` | `SELECT` | `EXISTS (SELECT 1 FROM public.orders o WHERE o.id = order_items."orderId" AND o."buyerId" = auth.uid())` |
+  | `public.cart_items` | `cart_items_all_own` | `ALL` | `auth.uid() = "userId"` |
+  | `public.saved_items` | `saved_items_all_own` | `ALL` | `auth.uid() = "userId"` |
+  | `public.notifications` | `notifications_select_update_own`, `notifications_update_own` | `SELECT`, `UPDATE` | `auth.uid() = "userId"` |
+
+  ---
+
+  ## 3. Managed Sourcing Column-Level Revocation
+
+  ```sql
+  REVOKE SELECT ("internalVendorCode") ON public.rfq_quotes FROM anon, authenticated;
+  ```
+
+  Even if a buyer calls Supabase PostgREST directly with a valid JWT, PostgreSQL rejects any attempt to `SELECT "internalVendorCode"` from `public.rfq_quotes`.
+
+  ---
+
+  ## Sample Security Verification JSON
+
+  ```json
+  {
+    "trigger": {
+      "name": "on_auth_user_created",
+      "table": "auth.users",
+      "timing": "AFTER INSERT",
+      "function": "public.handle_new_auth_user()",
+      "securityDefiner": true
+    },
+    "rlsEnabledTables": 12,
+    "columnRevocations": [
+      {
+        "table": "public.rfq_quotes",
+        "column": "internalVendorCode",
+        "revokedFrom": ["anon", "authenticated"],
+        "reason": "Managed Sourcing rule: third-party vendor codes are strictly server/admin-only"
+      }
+    ]
+  }
+  ```
+}

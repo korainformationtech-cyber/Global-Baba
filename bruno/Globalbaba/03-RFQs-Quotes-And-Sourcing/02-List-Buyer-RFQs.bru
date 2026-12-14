@@ -1,0 +1,65 @@
+meta {
+  name: GET Buyer RFQs
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/rfqs
+  body: none
+  auth: none
+}
+
+params:query {
+  ~status: OPEN
+  ~categoryId: material-handling
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # List Buyer RFQs
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/route.ts` (`GET`), while the SSR view/form UI lives in `src/app/buyer/rfqs/page.tsx` backed by `listBuyerRfqs()`.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfqs` | `Rfq` | `SELECT` | Filtered by `buyerId = auth.uid()` (optional `status`, `categoryId`) |
+  | `public.rfq_quotes` | `RfqQuote` | `COUNT` | Quote count per RFQ only (`internalVendorCode` never selected) |
+
+  ## Optional Query Parameters
+  - `status`: `OPEN` | `QUOTED` | `AWARDED` | `CLOSED` | `EXPIRED`
+  - `categoryId`: `material-handling` | `lights-lighting` | `industrial-machine` | `sports-entertainment` | `gym-equipments`
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "rfqs": [
+      {
+        "id": "cm4rfq0001abc",
+        "buyerId": "{{buyerId}}",
+        "title": "2.5 Ton Hydraulic Hand Pallet Jacks (Polyurethane Wheels)",
+        "categoryId": "material-handling",
+        "subcategory": "Pallet jacks",
+        "quantity": 20,
+        "unit": "Pieces",
+        "targetUnitPrice": "16500.00",
+        "currency": "INR",
+        "specifications": "Fork length 1150mm, fork width 550mm, tandem PU rollers.",
+        "attachmentUrls": [],
+        "deliveryLocation": "Bhiwandi, Maharashtra 421302",
+        "status": "QUOTED",
+        "quoteCount": 2,
+        "expiresAt": "2027-01-15T23:59:59.000Z",
+        "createdAt": "2026-12-10T11:00:00.000Z",
+        "updatedAt": "2026-12-11T14:20:00.000Z"
+      }
+    ]
+  }
+  ```
+}

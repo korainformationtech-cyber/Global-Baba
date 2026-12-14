@@ -1,0 +1,69 @@
+meta {
+  name: [PLANNED - Phase B] GET Saved Items
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/saved
+  body: none
+  auth: none
+}
+
+params:query {
+  ~itemType: CATEGORY
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] List Buyer Saved Products, Categories & Sourcing Options
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.saved_items` | `SavedItem` | `SELECT` | Filtered by `userId = auth.uid()` (unique per `(userId, itemType, itemKey)`) |
+
+  ## Optional Query Parameters
+  - `itemType`: `PRODUCT` | `CATEGORY` | `SOURCING_OPTION`
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "savedItems": [
+      {
+        "id": "cm4saved0001",
+        "userId": "{{buyerId}}",
+        "itemType": "CATEGORY",
+        "itemKey": "gym-equipments",
+        "title": "Commercial Gym Equipments",
+        "categoryId": "gym-equipments",
+        "metadata": {
+          "source": "category-showcase"
+        },
+        "createdAt": "2026-12-10T16:00:00.000Z"
+      },
+      {
+        "id": "cm4saved0002",
+        "userId": "{{buyerId}}",
+        "itemType": "SOURCING_OPTION",
+        "itemKey": "cm4quote0001optA",
+        "title": "Globalbaba Quote Option A — 2.5T Pallet Jack",
+        "categoryId": "material-handling",
+        "metadata": {
+          "rfqId": "{{rfqId}}",
+          "unitPrice": "15950.00",
+          "currency": "INR"
+        },
+        "createdAt": "2026-12-11T15:20:00.000Z"
+      }
+    ]
+  }
+  ```
+}

@@ -1,0 +1,33 @@
+meta {
+  name: POST Server Action updateAdminRfqStatusAction (src/app/actions/admin.ts)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/admin
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  rfqId: {{rfqId}}
+  status: QUOTED
+}
+
+docs {
+  # Update Buyer RFQ Status (`updateAdminRfqStatusAction`)
+
+  **Status:** `Implemented` — Server Action invoked per RFQ row on `/admin` (`src/components/admin/AdminRfqsPanel.tsx`).
+  **Auth:** Requires valid `gb_admin_session` cookie verified by `getAdminSession()` in `src/lib/admin-auth.ts`.
+
+  ## Supabase DB Table Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfqs` | `Rfq` | `UPDATE` | Updates `status` (`OPEN`, `QUOTED`, `AWARDED`, `CLOSED`, `EXPIRED`) where `id = rfqId` |
+
+  ## Behavior
+  - Validates `status` against `RfqStatus` enum (`OPEN` | `QUOTED` | `AWARDED` | `CLOSED` | `EXPIRED`).
+  - Updates `public.rfqs` via `updateRfqStatusByAdmin()` (`src/lib/admin-rfqs.ts`).
+  - Revalidates `/admin` and `/buyer/rfqs` so the buyer immediately sees the updated read-only status badge.
+}

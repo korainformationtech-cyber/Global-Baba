@@ -1,0 +1,144 @@
+meta {
+  name: 01 - Overview, Connection Architecture & Enums
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+  # Globalbaba Database Overview, Connection Architecture & Prisma Enums
+
+  **Source Files:**
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20261212045022_init/migration.sql`
+  - `src/lib/prisma.ts`
+
+  > Note: This is a documentation entry in Bruno (`GET {{baseUrl}}` is only a placeholder URL so the `.bru` file opens cleanly in Bruno Desktop).
+
+  ---
+
+  ## 1. PostgreSQL Connection Architecture (Supabase + Prisma)
+
+  `prisma/schema.prisma` configures PostgreSQL with dual connection URLs:
+
+  ```prisma
+  datasource db {
+    provider  = "postgresql"
+    url       = env("DATABASE_URL")
+    directUrl = env("DIRECT_URL")
+  }
+  ```
+
+  | Variable | Port | Pooler Mode | Purpose | Where Read |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `DATABASE_URL` | `6543` | Supabase Transaction Pooler (`?pgbouncer=true`) | Runtime Prisma queries in Next.js Server Components, Server Actions, and Route Handlers. Prevents connection exhaustion during serverless scaling and Next.js dev HMR. | `.env.local` (runtime priority), `.env` |
+  | `DIRECT_URL` | `5432` | Supabase Session Pooler / Direct connection | Prisma CLI migrations (`npx prisma migrate dev`, `npx prisma db ...`). Required because PgBouncer transaction mode (`6543`) does not support DDL / migration advisory locks. | `.env` (Prisma CLI) |
+
+  ### Prisma Client Singleton (`src/lib/prisma.ts`)
+  - Uses `globalThis` (`globalForPrisma.prisma`) in non-production environments so Next.js HMR does not spawn multiple `PrismaClient` pools.
+  - Logging: `["error", "warn"]` in `development`, `["error"]` in `production`.
+
+  ---
+
+  ## 2. All 12 Public Tables Overview
+
+  1. `public.users` (`User`) — Buyer/Desk/Admin identity (`id` UUID mirrors `auth.users.id`)
+  2. `public.buyer_profiles` (`BuyerProfile`) — B2B company profile, GST/Tax ID, verification status
+  3. `public.delivery_addresses` (`DeliveryAddress`) — Shipping/warehouse & GST billing addresses
+  4. `public.rfqs` (`Rfq`) — Equipment Requests for Quotation
+  5. `public.rfq_quotes` (`RfqQuote`) — Curated quote options (`internalVendorCode` strictly hidden)
+  6. `public.sourcing_threads` (`SourcingThread`) — Buyer <-> Globalbaba Sourcing Desk threads
+  7. `public.sourcing_messages` (`SourcingMessage`) — Thread messages & attachments
+  8. `public.orders` (`Order`) — Purchase orders created from accepted quotes / checkout
+  9. `public.order_items` (`OrderItem`) — Line items belonging to an `Order`
+  10. `public.cart_items` (`CartItem`) — Persistent buyer shopping cart
+  11. `public.saved_items` (`SavedItem`) — Saved products, categories, and sourcing options
+  12. `public.notifications` (`Notification`) — Buyer alerts for quotes, messages, orders, verification
+
+  ---
+
+  ## 3. All 11 Prisma Enums (`prisma/schema.prisma`)
+
+  | Enum | Values |
+  | :--- | :--- |
+  | `UserRole` | `BUYER`, `SOURCING_DESK`, `ADMIN` |
+  | `AccountStatus` | `ACTIVE`, `SUSPENDED`, `PENDING_VERIFICATION` |
+  | `BusinessType` | `MANUFACTURER`, `WHOLESALER`, `RETAILER`, `CONTRACTOR`, `INSTITUTION`, `INDIVIDUAL` |
+  | `VerificationStatus` | `UNVERIFIED`, `PENDING`, `VERIFIED` |
+  | `RfqStatus` | `OPEN`, `QUOTED`, `AWARDED`, `CLOSED`, `EXPIRED` |
+  | `QuoteStatus` | `SUBMITTED`, `SHORTLISTED`, `ACCEPTED`, `REJECTED` |
+  | `ThreadStatus` | `OPEN`, `WAITING_ON_DESK`, `WAITING_ON_BUYER`, `RESOLVED`, `CLOSED` |
+  | `MessageSenderType` | `BUYER`, `SOURCING_DESK`, `SYSTEM` |
+  | `OrderStatus` | `PENDING_PAYMENT`, `CONFIRMED`, `IN_PRODUCTION`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `DISPUTED` |
+  | `SavedItemType` | `PRODUCT`, `CATEGORY`, `SOURCING_OPTION` |
+  | `NotificationType` | `QUOTE_RECEIVED`, `MESSAGE_RECEIVED`, `ORDER_UPDATE`, `VERIFICATION_UPDATE`, `SYSTEM` |
+
+  ### Core Marketplace Category IDs (`src/types/shell.ts`)
+  - `material-handling`
+  - `lights-lighting`
+  - `industrial-machine`
+  - `sports-entertainment`
+  - `gym-equipments`
+
+  ---
+
+  ## Sample JSON Schema Summary
+
+  ```json
+  {
+    "connectionArchitecture": {
+      "runtimeUrlEnv": "DATABASE_URL (port 6543, ?pgbouncer=true)",
+      "migrationUrlEnv": "DIRECT_URL (port 5432, session pooler)"
+    },
+    "enums": {
+      "UserRole": ["BUYER", "SOURCING_DESK", "ADMIN"],
+      "AccountStatus": ["ACTIVE", "SUSPENDED", "PENDING_VERIFICATION"],
+      "BusinessType": [
+        "MANUFACTURER",
+        "WHOLESALER",
+        "RETAILER",
+        "CONTRACTOR",
+        "INSTITUTION",
+        "INDIVIDUAL"
+      ],
+      "VerificationStatus": ["UNVERIFIED", "PENDING", "VERIFIED"],
+      "RfqStatus": ["OPEN", "QUOTED", "AWARDED", "CLOSED", "EXPIRED"],
+      "QuoteStatus": ["SUBMITTED", "SHORTLISTED", "ACCEPTED", "REJECTED"],
+      "ThreadStatus": [
+        "OPEN",
+        "WAITING_ON_DESK",
+        "WAITING_ON_BUYER",
+        "RESOLVED",
+        "CLOSED"
+      ],
+      "MessageSenderType": ["BUYER", "SOURCING_DESK", "SYSTEM"],
+      "OrderStatus": [
+        "PENDING_PAYMENT",
+        "CONFIRMED",
+        "IN_PRODUCTION",
+        "SHIPPED",
+        "DELIVERED",
+        "CANCELLED",
+        "DISPUTED"
+      ],
+      "SavedItemType": ["PRODUCT", "CATEGORY", "SOURCING_OPTION"],
+      "NotificationType": [
+        "QUOTE_RECEIVED",
+        "MESSAGE_RECEIVED",
+        "ORDER_UPDATE",
+        "VERIFICATION_UPDATE",
+        "SYSTEM"
+      ]
+    }
+  }
+  ```
+}

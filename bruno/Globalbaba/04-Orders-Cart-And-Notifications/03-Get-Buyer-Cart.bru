@@ -1,0 +1,53 @@
+meta {
+  name: [PLANNED - Phase B] GET Buyer Cart Items
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/cart
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] Get Persistent Buyer Cart
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A (currently `CartPopover.tsx` uses client state).
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.cart_items` | `CartItem` | `SELECT` | Filtered by `userId = auth.uid()` (unique per `(userId, productId)`) |
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "items": [
+      {
+        "id": "cm4cart0001",
+        "userId": "{{buyerId}}",
+        "productId": "led-highbay-150w",
+        "title": "150W Industrial UFO LED High-Bay Lamp",
+        "categoryId": "lights-lighting",
+        "quantity": 15,
+        "unitPrice": "3200.00",
+        "currency": "INR",
+        "createdAt": "2026-12-11T12:00:00.000Z",
+        "updatedAt": "2026-12-12T05:10:00.000Z"
+      }
+    ],
+    "summary": {
+      "totalItems": 15,
+      "subtotal": "48000.00",
+      "currency": "INR"
+    }
+  }
+  ```
+}

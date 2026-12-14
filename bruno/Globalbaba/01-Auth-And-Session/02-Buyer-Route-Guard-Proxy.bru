@@ -1,0 +1,81 @@
+meta {
+  name: GET Buyer Workspace Guard & Session Check (src/proxy.ts + src/lib/auth.ts)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/buyer
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: text/html,application/xhtml+xml
+  Cookie: sb-{{supabaseProjectRef}}-auth-token={{accessToken}}
+}
+
+docs {
+  # `/buyer` Auth Redirect, Proxy Refresh & `requireBuyer()` Guard
+
+  **Status:** Existing (Phase A)
+  **Source Files:**
+  - `src/proxy.ts` (`proxy(request: NextRequest)`)
+  - `src/lib/auth.ts` (`getCurrentUser()`, `requireBuyer()`, `syncBuyerUserFromAuth()`)
+  - `src/app/buyer/page.tsx`, `src/app/buyer/rfqs/page.tsx`, `src/app/buyer/profile/page.tsx`
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Purpose |
+  | :--- | :--- | :--- | :--- |
+  | `auth.users` | _(Supabase Auth)_ | `READ` | Verifies active JWT/session via `supabase.auth.getUser()` |
+  | `public.users` | `User` | `SELECT` / fallback `UPSERT` | Loads buyer identity & preferences in `getCurrentUser()` |
+  | `public.buyer_profiles` | `BuyerProfile` | `SELECT` / fallback `UPSERT` | Loads `companyName`, `businessType`, `gstNumber`, `taxId`, `verificationStatus`, `interestedCategories` |
+
+  ## Two-Layer Session Enforcement
+  1. **Next.js 16 Proxy (`src/proxy.ts`)**:
+     - Matcher excludes `_next/static`, `_next/image`, `favicon.ico`, `assets/`, and static image extensions.
+     - Creates a Supabase SSR client using `getSupabaseEnv()` (`NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+     - Calls `supabase.auth.getUser()` to refresh expiring auth cookies on the response.
+     - **Unauthenticated `/buyer*`:** Redirects (`307`) to `/login?next=<pathname><search>`.
+     - **Authenticated `/login` or `/signup`:** Redirects (`307`) to safe `next` query param (starting with `/`, not `//`) or `/buyer`.
+  2. **Server Component Guard (`requireBuyer(nextPath)` in `src/lib/auth.ts`)**:
+     - Runs inside `<Suspense>` after `await connection()` (required because `next.config.ts` enables `cacheComponents: true`).
+     - Re-verifies `supabase.auth.getUser()` on the server (never trusts proxy alone).
+     - Queries `prisma.user.findUnique` with `buyerProfile` (`companyName`, `businessType`, `gstNumber`, `taxId`, `verificationStatus`, `interestedCategories`).
+     - If `dbUser` is missing, runs `syncBuyerUserFromAuth(authUser)` and retries; if `DATABASE_URL` is absent or DB fails, falls back to `buildFallbackSession(authUser)`.
+     - Redirects to `/login?next=<encodedNext>` if unauthenticated.
+
+  ## Sample `BuyerSession` Loaded by `requireBuyer()` (`src/types/auth.ts`)
+
+  ```json
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "email": "procurement@apexlogistics.in",
+    "phone": "+919876543210",
+    "fullName": "Aarav Mehta",
+    "avatarUrl": null,
+    "role": "BUYER",
+    "onboardingCompleted": false,
+    "preferredLanguage": "en",
+    "preferredCurrency": "INR",
+    "countryCode": "IN",
+    "buyerProfile": {
+      "companyName": "Apex Industrial Logistics Pvt Ltd",
+      "businessType": "MANUFACTURER",
+      "gstNumber": null,
+      "taxId": null,
+      "verificationStatus": "UNVERIFIED",
+      "interestedCategories": []
+    }
+  }
+  ```
+
+  ## Unauthenticated Redirect Response
+
+  ```json
+  {
+    "status": 307,
+    "location": "/login?next=%2Fbuyer"
+  }
+  ```
+}

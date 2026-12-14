@@ -1,0 +1,70 @@
+meta {
+  name: POST Server Action signInAction (src/app/actions/auth.ts)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: text/x-component
+  Next-Action: {{signInActionHash}}
+}
+
+body:multipart-form {
+  email: buyer@company.com
+  password: {{buyerPassword}}
+  next: /buyer
+}
+
+docs {
+  # Server Action: `signInAction` (`src/app/actions/auth.ts`)
+
+  **Status:** Existing (Phase A)
+  **Export:** `export async function signInAction(_prevState: AuthActionState, formData: FormData): Promise<AuthActionState>`
+  **Used By:** `src/components/auth/LoginForm.tsx` via React `useActionState`
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Purpose |
+  | :--- | :--- | :--- | :--- |
+  | `auth.users` | _(Supabase Auth)_ | `READ` | Authenticates email & password via `signInWithPassword` |
+  | `public.users` | `User` | `UPSERT` | Ensures buyer row exists via `syncBuyerUserFromAuth()` |
+  | `public.buyer_profiles` | `BuyerProfile` | `UPSERT` | Ensures linked buyer profile exists via `syncBuyerUserFromAuth()` |
+
+  > Note: Next.js Server Actions require the build-generated `Next-Action` header hash when called directly over HTTP; in normal usage the React client invokes this automatically on form submit. Also supports Google OAuth in `LoginForm.tsx` via `supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "${origin}/auth/callback?next=..." } })`.
+
+  ## FormData Input Fields
+  - `email` (`string`, required) — Buyer work email
+  - `password` (`string`, required) — Account password
+  - `next` (`string`, optional) — Relative redirect path; validated via `getSafeNextPath()`, defaults to `/buyer`
+
+  ## Execution Flow & Cookies
+  1. Validates `email` and `password` are non-empty.
+  2. Calls `supabase.auth.signInWithPassword({ email, password })` via `createSupabaseServerClient()`.
+  3. On success, sets Supabase HTTP-only session cookies via `cookies().set(...)`.
+  4. Runs `syncBuyerUserFromAuth(data.user)` (non-fatal if migrations are pending).
+  5. Calls `revalidatePath("/", "layout")` and `redirect(nextPath)` (default `/buyer`).
+
+  ## Sample `AuthActionState` Responses (Validation / Error Case)
+
+  ```json
+  {
+    "validationError": {
+      "status": "error",
+      "message": "Please enter both your work email and password."
+    },
+    "invalidCredentials": {
+      "status": "error",
+      "message": "Invalid login credentials"
+    },
+    "successRedirect": {
+      "redirectTo": "/buyer",
+      "cookiesSet": ["sb-<project-ref>-auth-token"]
+    }
+  }
+  ```
+}

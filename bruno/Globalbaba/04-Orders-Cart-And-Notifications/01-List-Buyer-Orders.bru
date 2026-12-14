@@ -1,0 +1,61 @@
+meta {
+  name: [PLANNED - Phase B] GET Buyer Orders
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/orders
+  body: none
+  auth: none
+}
+
+params:query {
+  ~status: CONFIRMED
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] List Buyer Purchase Orders
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.orders` | `Order` | `SELECT` | Filtered by `buyerId = auth.uid()` (optional `status`) |
+  | `public.order_items` | `OrderItem` | `COUNT` / `SELECT` | Line item count or summary per `orderId` |
+
+  ## Optional Query Parameters
+  - `status`: `PENDING_PAYMENT` | `CONFIRMED` | `IN_PRODUCTION` | `SHIPPED` | `DELIVERED` | `CANCELLED` | `DISPUTED`
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "orders": [
+      {
+        "id": "cm4order0001",
+        "orderNumber": "GB-2026-000142",
+        "buyerId": "{{buyerId}}",
+        "rfqId": "{{rfqId}}",
+        "quoteId": "cm4quote0001optA",
+        "status": "CONFIRMED",
+        "subtotal": "319000.00",
+        "taxAmount": "57420.00",
+        "totalAmount": "376420.00",
+        "currency": "INR",
+        "trackingNumber": "GBLOG-9948120",
+        "invoiceUrl": "/buyer/orders/cm4order0001/invoice",
+        "itemCount": 1,
+        "createdAt": "2026-12-11T18:00:00.000Z",
+        "updatedAt": "2026-12-12T05:30:00.000Z"
+      }
+    ]
+  }
+  ```
+}

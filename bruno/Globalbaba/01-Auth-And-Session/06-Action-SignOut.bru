@@ -1,0 +1,49 @@
+meta {
+  name: POST Server Action signOutAction (src/app/actions/auth.ts)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/buyer
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: text/x-component
+  Next-Action: {{signOutActionHash}}
+  Cookie: sb-{{supabaseProjectRef}}-auth-token={{accessToken}}
+}
+
+docs {
+  # Server Action: `signOutAction` (`src/app/actions/auth.ts`)
+
+  **Status:** Existing (Phase A)
+  **Export:** `export async function signOutAction()`
+  **Used By:**
+  - `src/components/buyer/BuyerWorkspaceShell.tsx` ("Sign out" button)
+  - `src/components/header/BuyerAccountMenu.tsx`
+  - `src/components/header/MobileDrawer.tsx`
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Purpose |
+  | :--- | :--- | :--- | :--- |
+  | `auth.sessions` / `auth.refresh_tokens` | _(Supabase Auth)_ | `DELETE` / `UPDATE` | Revokes active session via `supabase.auth.signOut()` & clears cookies (no `public.*` table writes) |
+
+  ## Execution Flow & Cookies
+  1. Calls `createSupabaseServerClient()` (`src/lib/supabase/server.ts`).
+  2. Executes `await supabase.auth.signOut()`, which clears Supabase auth session cookies (`sb-<project-ref>-auth-token*`).
+  3. Calls `revalidatePath("/", "layout")` to clear cached layout session UI.
+  4. Calls `redirect("/")` to return the user to the public marketplace homepage.
+
+  ## Sample Outcome
+
+  ```json
+  {
+    "status": 303,
+    "location": "/",
+    "cookiesCleared": ["sb-<project-ref>-auth-token"]
+  }
+  ```
+}

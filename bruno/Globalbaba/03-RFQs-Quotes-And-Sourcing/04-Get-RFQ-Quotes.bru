@@ -1,0 +1,81 @@
+meta {
+  name: [PLANNED - Phase B] GET RFQ Quote Options (Buyer-Safe)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/rfqs/{{rfqId}}/quotes
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] Get Curated Globalbaba Quote Options for an RFQ
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfqs` | `Rfq` | `SELECT` | Verifies RFQ ownership (`id = rfqId` AND `buyerId = auth.uid()`) |
+  | `public.rfq_quotes` | `RfqQuote` | `SELECT` | Returns `optionLabel` & commercial terms ONLY (`internalVendorCode` excluded & revoked from `anon`/`authenticated`) |
+
+  ## Strict Managed Sourcing Rule
+  - Verifies that `rfq.buyerId === buyer.id`.
+  - Uses a strict Prisma `select` projection returning ONLY buyer-safe fields (`id`, `rfqId`, `optionLabel`, `unitPrice`, `currency`, `moq`, `leadTimeDays`, `notes`, `status`, `validUntil`, `createdAt`, `updatedAt`).
+  - `internalVendorCode` is **strictly server/admin-only** (revoked from `anon` and `authenticated` in PostgreSQL) and **MUST NEVER** be queried for or returned in any buyer-facing response.
+  - Buyers compare curated options labeled by the Globalbaba Sourcing Desk (e.g., `"Globalbaba Quote Option A"`, `"Globalbaba Quote Option B"`).
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "rfqId": "{{rfqId}}",
+    "deskLabel": "Globalbaba Sourcing Desk",
+    "quotes": [
+      {
+        "id": "cm4quote0001optA",
+        "rfqId": "{{rfqId}}",
+        "optionLabel": "Globalbaba Quote Option A",
+        "unitPrice": "15950.00",
+        "currency": "INR",
+        "moq": 10,
+        "leadTimeDays": 7,
+        "notes": "Managed QC pre-dispatch hydraulic load test included; 12-month seal warranty.",
+        "status": "SHORTLISTED",
+        "validUntil": "2026-12-25T23:59:59.000Z",
+        "createdAt": "2026-12-11T14:20:00.000Z",
+        "updatedAt": "2026-12-11T16:00:00.000Z"
+      },
+      {
+        "id": "cm4quote0002optB",
+        "rfqId": "{{rfqId}}",
+        "optionLabel": "Globalbaba Quote Option B",
+        "unitPrice": "15200.00",
+        "currency": "INR",
+        "moq": 20,
+        "leadTimeDays": 12,
+        "notes": "Bulk MOQ rate with standard nylon-core PU rollers; Managed QC inspection included.",
+        "status": "SUBMITTED",
+        "validUntil": "2026-12-25T23:59:59.000Z",
+        "createdAt": "2026-12-11T14:45:00.000Z",
+        "updatedAt": "2026-12-11T14:45:00.000Z"
+      }
+    ]
+  }
+  ```
+
+  ## Sample `404 Not Found` Response
+
+  ```json
+  {
+    "error": "RFQ not found"
+  }
+  ```
+}

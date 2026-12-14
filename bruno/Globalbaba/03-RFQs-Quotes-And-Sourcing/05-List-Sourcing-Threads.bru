@@ -1,0 +1,60 @@
+meta {
+  name: [PLANNED - Phase B] GET Sourcing Desk Threads
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/sourcing-threads
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # [PLANNED - Phase B] List Globalbaba Sourcing Desk Threads
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.sourcing_threads` | `SourcingThread` | `SELECT` | Filtered by `buyerId = auth.uid()`, ordered by `lastMessageAt DESC` |
+  | `public.sourcing_messages` | `SourcingMessage` | `SELECT` | Loads latest message preview per thread (`threadId`) |
+
+  ## Managed Sourcing Communication Rule
+  - Buyers communicate exclusively with `"Globalbaba Sourcing Desk"` (`deskLabel`) — never directly with third-party factories or vendors.
+  - Threads are ordered by `lastMessageAt DESC` and scoped to `buyerId = auth.uid()`.
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "threads": [
+      {
+        "id": "cm4thread0001",
+        "buyerId": "{{buyerId}}",
+        "rfqId": "{{rfqId}}",
+        "subject": "Clarification on fork width and PU wheel grade",
+        "deskLabel": "Globalbaba Sourcing Desk",
+        "status": "WAITING_ON_BUYER",
+        "unreadBuyerCount": 1,
+        "lastMessageAt": "2026-12-11T15:05:00.000Z",
+        "createdAt": "2026-12-10T11:05:00.000Z",
+        "latestMessage": {
+          "id": "cm4msg0002",
+          "senderType": "SOURCING_DESK",
+          "body": "Option A uses 80mm tandem PU rollers rated for epoxy warehouse floors. Let us know if you would like to lock 20 units.",
+          "attachmentUrls": [],
+          "isRead": false,
+          "createdAt": "2026-12-11T15:05:00.000Z"
+        }
+      }
+    ]
+  }
+  ```
+}

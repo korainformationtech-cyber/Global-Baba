@@ -1,0 +1,59 @@
+meta {
+  name: [PLANNED - Phase B] POST Sourcing Desk Message
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/buyer/sourcing-threads/{{threadId}}/messages
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "body": "Please confirm if Option A includes GST tax invoice and delivery unloading at Bhiwandi Hub.",
+    "attachmentUrls": []
+  }
+}
+
+docs {
+  # [PLANNED - Phase B] Send Message to Globalbaba Sourcing Desk Thread
+
+  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.sourcing_threads` | `SourcingThread` | `SELECT` + `UPDATE` | Verifies `buyerId = auth.uid()`; updates `lastMessageAt`, `unreadBuyerCount = 0`, `status = 'WAITING_ON_DESK'` |
+  | `public.sourcing_messages` | `SourcingMessage` | `INSERT` | Inserts message with server-set `senderType = 'BUYER'` and `senderUserId = auth.uid()` |
+
+  ## Server Behavior & RLS Alignment
+  - Verifies the target thread belongs to `buyer.id` (`thread.buyerId === auth.uid()`).
+  - Server enforces `senderType = "BUYER"` and `senderUserId = buyer.id` (matching RLS policy `sourcing_messages_insert_own_thread`).
+  - Updates `sourcing_threads.lastMessageAt = NOW()`, resets `unreadBuyerCount = 0`, and sets thread `status = "WAITING_ON_DESK"`.
+
+  ## Sample `201 Created` Response
+
+  ```json
+  {
+    "message": {
+      "id": "cm4msg0003",
+      "threadId": "{{threadId}}",
+      "senderType": "BUYER",
+      "senderUserId": "{{buyerId}}",
+      "body": "Please confirm if Option A includes GST tax invoice and delivery unloading at Bhiwandi Hub.",
+      "attachmentUrls": [],
+      "isRead": true,
+      "createdAt": "2026-12-12T08:00:00.000Z"
+    },
+    "threadStatus": "WAITING_ON_DESK"
+  }
+  ```
+}

@@ -240,14 +240,14 @@ export function GlobalAppShell({
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-5 left-4 right-4 z-50 flex items-center gap-2.5 rounded-xl border border-[#1E293B] bg-[#111827] px-4 py-3 text-[13px] font-medium text-white shadow-[0_12px_32px_rgba(15,23,42,0.22)] transition-all duration-200 ease-out motion-reduce:transition-none dark:border-[#334155] dark:bg-[#1E293B] sm:left-auto sm:right-5 sm:max-w-sm ${
+          className={`fixed bottom-5 left-4 right-4 z-50 flex items-center gap-2.5 rounded-lg border border-[#1E293B] bg-[#0F172A] px-4 py-3 text-[13px] font-medium text-white transition-all duration-200 ease-out motion-reduce:transition-none dark:border-[#334155] dark:bg-[#1E293B] sm:left-auto sm:right-5 sm:max-w-sm ${
             isToastVisible
               ? "translate-y-0 opacity-100"
               : "pointer-events-none translate-y-2 opacity-0"
           }`}
         >
           <CheckCircle2
-            className="h-4 w-4 shrink-0 text-[#EF4444]"
+            className="h-4 w-4 shrink-0 text-[#B91C1C]"
             aria-hidden="true"
           />
           <span className="flex-1">{statusMessage}</span>

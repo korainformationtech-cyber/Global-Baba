@@ -25,6 +25,7 @@ import {
   CURRENCY_OPTIONS,
   getAllCategorySubcategories,
 } from "@/data/shell-data";
+import { formatCurrencyAmount } from "@/lib/format";
 import type { BuyerRfqRecord } from "@/lib/buyer-rfqs";
 import type { BuyerSession } from "@/types/auth";
 import type { CategoryId } from "@/types/shell";
@@ -49,15 +50,15 @@ const UNIT_OPTIONS = [
 ] as const;
 
 const STATUS_BADGE_MAP: Record<string, string> = {
-  OPEN: "border-[#DBEAFE] bg-[#EFF6FF] text-[#1D4ED8] dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-[#60A5FA]",
+  OPEN: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300",
   QUOTED:
     "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-300",
   AWARDED:
-    "border-[#C7D2FE] bg-[#EEF2FF] text-[#4338CA] dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300",
+    "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-300",
   CLOSED:
-    "border-[#E5E7EB] bg-[#F3F4F6] text-[#4B5563] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]",
+    "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]",
   EXPIRED:
-    "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
+    "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#94A3B8]",
 };
 
 const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
@@ -137,13 +138,10 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-end dark:border-[#1E293B]">
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#94A3B8]">
-            Buyer Workspace · RFQs
-          </p>
-          <h1 className="mt-1 font-display text-[22px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC] sm:text-[26px]">
+          <h1 className="font-display text-[24px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC] sm:text-[26px]">
             Requests for Quotation
           </h1>
-          <p className="mt-1 text-[13.5px] text-[#64748B] dark:text-[#94A3B8]">
+          <p className="mt-1 text-[13px] text-[#475569] dark:text-[#94A3B8]">
             Submit equipment specifications once and track status updates from our Sourcing Desk.
           </p>
         </div>
@@ -153,7 +151,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E40AF]"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#B91C1C] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#991B1B]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>New RFQ</span>
@@ -164,7 +162,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                 type="button"
                 onClick={handleCancelCreate}
                 disabled={isPending}
-                className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#334155] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Cancel</span>
@@ -177,7 +175,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
       {hasNewSuccess && state.message && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-5 py-3.5 text-[13.5px] font-medium text-[#065F46] animate-[gb-slide-up_200ms_ease-out] motion-reduce:animate-none dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-5 py-3 text-[13px] font-medium text-[#065F46] animate-[gb-slide-up_200ms_ease-out] motion-reduce:animate-none dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300"
         >
           <div className="flex items-center gap-2.5">
             <CheckCircle2
@@ -201,27 +199,27 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
         <div className="grid grid-cols-1 gap-6 animate-[gb-slide-up_220ms_ease-out] motion-reduce:animate-none lg:grid-cols-12">
           <form
             action={formAction}
-            className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#111827] lg:col-span-8"
+            className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8"
           >
             <input type="hidden" name="categoryId" value={selectedCategoryId} />
 
             {state.status === "error" && state.message && (
               <div
                 role="alert"
-                className="border-b border-[#FECACA] bg-[#FEF2F2] px-6 py-3.5 text-[13.5px] font-medium text-[#991B1B] dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
+                className="border-b border-[#FECACA] bg-[#FEF2F2] px-5 py-3 text-[13px] font-medium text-[#991B1B] dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
               >
                 {state.message}
               </div>
             )}
 
-            <div className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
+            <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
               {/* Section 1: Equipment & Category */}
-              <div className="p-6">
+              <div className="p-5 sm:p-6">
                 <div className="mb-4">
-                  <h2 className="font-display text-[15px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <h2 className="font-display text-[16px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                     Equipment &amp; Category
                   </h2>
-                  <p className="mt-0.5 text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="mt-0.5 text-[12.5px] text-[#475569] dark:text-[#94A3B8]">
                     Name your requirement and choose the matching equipment category.
                   </p>
                 </div>
@@ -230,10 +228,10 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   <div>
                     <label
                       htmlFor="rfq-title"
-                      className="mb-1.5 block text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1]"
+                      className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
                     >
                       Equipment / Requirement Title{" "}
-                      <span className="text-[#DC2626]">*</span>
+                      <span className="text-[#B91C1C]">*</span>
                     </label>
                     <input
                       id="rfq-title"
@@ -244,13 +242,13 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                       value={draftTitle}
                       onChange={(e) => setDraftTitle(e.target.value)}
                       placeholder="e.g. 2.5 Ton Hydraulic Hand Pallet Jacks (Polyurethane Wheels)"
-                      className="h-10.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14px] text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none focus:ring-3 focus:ring-[#1D4ED8]/15 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#60A5FA]"
+                      className="h-10 w-full rounded-md border border-[#E2E8F0] bg-white px-3.5 text-[13.5px] text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:focus:border-[#B91C1C]"
                     />
                   </div>
 
                   <div>
-                    <span className="mb-2 block text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1]">
-                      Category <span className="text-[#DC2626]">*</span>
+                    <span className="mb-2 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]">
+                      Category <span className="text-[#B91C1C]">*</span>
                     </span>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {CATEGORIES.map((category) => {
@@ -261,16 +259,14 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                             type="button"
                             onClick={() => setSelectedCategoryId(category.id)}
                             aria-pressed={isSelected}
-                            className={`flex items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all ${
+                            className={`flex items-center justify-between gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
                               isSelected
-                                ? "border-[#1D4ED8] bg-[#EFF6FF]/65 text-[#0F172A] ring-2 ring-[#1D4ED8]/15 dark:border-[#60A5FA] dark:bg-blue-500/10 dark:text-[#F8FAFC]"
-                                : "border-[#E2E8F0] bg-[#F8FAFC]/60 text-[#334155] hover:border-[#CBD5E1] hover:bg-white dark:border-[#1E293B] dark:bg-[#0F172A]/60 dark:text-[#CBD5E1]"
+                                ? "border-[#B91C1C] bg-[#FEF2F2]/60 text-[#0F172A] dark:border-[#B91C1C] dark:bg-red-500/10 dark:text-[#F8FAFC]"
+                                : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:bg-white dark:border-[#1E293B] dark:bg-[#0B1120] dark:text-[#CBD5E1]"
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2.5">
-                              <span
-                                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${category.accentClass}`}
-                              >
+                              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
                                 <CategoryIcon
                                   name={category.icon}
                                   className="h-3.5 w-3.5"
@@ -282,7 +278,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                             </span>
                             {isSelected && (
                               <Check
-                                className="h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-[#60A5FA]"
+                                className="h-4 w-4 shrink-0 text-[#B91C1C] dark:text-[#F87171]"
                                 aria-hidden="true"
                               />
                             )}
@@ -295,7 +291,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   <div>
                     <label
                       htmlFor="rfq-subcategory"
-                      className="mb-1.5 block text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1]"
+                      className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
                     >
                       Subcategory{" "}
                       <span className="font-normal text-[#94A3B8]">
@@ -307,7 +303,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                       name="subcategory"
                       defaultValue=""
                       key={selectedCategoryId}
-                      className="h-10.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14px] text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all focus:border-[#1D4ED8] focus:outline-none focus:ring-3 focus:ring-[#1D4ED8]/15 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#60A5FA]"
+                      className="h-10 w-full rounded-md border border-[#E2E8F0] bg-white px-3.5 text-[13.5px] text-[#0F172A] transition-colors focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:focus:border-[#B91C1C]"
                     >
                       <option value="">General / All in {activeCategoryObj.name}</option>
                       {subcategoryOptions.map((sub) => (
@@ -321,12 +317,12 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
               </div>
 
               {/* Section 2: Commercial Terms (Merged Input Groups) */}
-              <div className="p-6">
+              <div className="p-5 sm:p-6">
                 <div className="mb-4">
-                  <h2 className="font-display text-[15px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <h2 className="font-display text-[16px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                     Quantity &amp; Target Budget
                   </h2>
-                  <p className="mt-0.5 text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="mt-0.5 text-[12.5px] text-[#475569] dark:text-[#94A3B8]">
                     Enter your required volume and optional target price per unit.
                   </p>
                 </div>
@@ -335,11 +331,11 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   <div>
                     <label
                       htmlFor="rfq-quantity"
-                      className="mb-1.5 block text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1]"
+                      className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
                     >
-                      Quantity <span className="text-[#DC2626]">*</span>
+                      Quantity <span className="text-[#B91C1C]">*</span>
                     </label>
-                    <div className="flex h-10.5 overflow-hidden rounded-lg border border-[#CBD5E1] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all focus-within:border-[#1D4ED8] focus-within:ring-3 focus-within:ring-[#1D4ED8]/15 dark:border-[#334155] dark:bg-[#0F172A] dark:focus-within:border-[#60A5FA]">
+                    <div className="flex h-10 overflow-hidden rounded-md border border-[#E2E8F0] bg-white transition-colors focus-within:border-[#B91C1C] dark:border-[#334155] dark:bg-[#0B1120] dark:focus-within:border-[#B91C1C]">
                       <input
                         id="rfq-quantity"
                         name="quantity"
@@ -351,14 +347,14 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                         value={draftQuantity}
                         onChange={(e) => setDraftQuantity(e.target.value)}
                         placeholder="20"
-                        className="min-w-0 flex-1 bg-transparent px-3.5 text-[14px] tabular-nums text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none dark:text-[#F8FAFC]"
+                        className="min-w-0 flex-1 bg-transparent px-3.5 text-[13.5px] tabular-nums text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none dark:text-[#F8FAFC]"
                       />
                       <select
                         aria-label="Unit of measure"
                         name="unit"
                         value={draftUnit}
                         onChange={(e) => setDraftUnit(e.target.value)}
-                        className="border-l border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] font-semibold text-[#334155] focus:outline-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]"
+                        className="border-l border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] font-semibold text-[#0F172A] focus:outline-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]"
                       >
                         {UNIT_OPTIONS.map((u) => (
                           <option key={u} value={u}>
@@ -372,20 +368,20 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   <div>
                     <label
                       htmlFor="rfq-target-price"
-                      className="mb-1.5 block text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1]"
+                      className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
                     >
                       Target Unit Price{" "}
                       <span className="font-normal text-[#94A3B8]">
                         (Optional)
                       </span>
                     </label>
-                    <div className="flex h-10.5 overflow-hidden rounded-lg border border-[#CBD5E1] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all focus-within:border-[#1D4ED8] focus-within:ring-3 focus-within:ring-[#1D4ED8]/15 dark:border-[#334155] dark:bg-[#0F172A] dark:focus-within:border-[#60A5FA]">
+                    <div className="flex h-10 overflow-hidden rounded-md border border-[#E2E8F0] bg-white transition-colors focus-within:border-[#B91C1C] dark:border-[#334155] dark:bg-[#0B1120] dark:focus-within:border-[#B91C1C]">
                       <select
                         aria-label="Currency"
                         name="currency"
                         value={draftCurrency}
                         onChange={(e) => setDraftCurrency(e.target.value)}
-                        className="border-r border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] font-semibold text-[#334155] focus:outline-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]"
+                        className="border-r border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] font-semibold text-[#0F172A] focus:outline-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]"
                       >
                         {CURRENCY_OPTIONS.map((curr) => (
                           <option key={curr.code} value={curr.code}>
@@ -402,7 +398,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                         value={draftPrice}
                         onChange={(e) => setDraftPrice(e.target.value)}
                         placeholder="16500"
-                        className="min-w-0 flex-1 bg-transparent px-3.5 text-[14px] tabular-nums text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none dark:text-[#F8FAFC]"
+                        className="min-w-0 flex-1 bg-transparent px-3.5 text-[13.5px] tabular-nums text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>
@@ -410,12 +406,12 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
               </div>
 
               {/* Section 3: Delivery & Technical Specifications */}
-              <div className="p-6">
+              <div className="p-5 sm:p-6">
                 <div className="mb-4">
-                  <h2 className="font-display text-[15px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <h2 className="font-display text-[16px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                     Delivery &amp; Technical Specifications
                   </h2>
-                  <p className="mt-0.5 text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="mt-0.5 text-[12.5px] text-[#475569] dark:text-[#94A3B8]">
                     Add your delivery city, quote deadline, and technical details.
                   </p>
                 </div>
@@ -424,7 +420,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   <div>
                     <label
                       htmlFor="rfq-location"
-                      className="mb-1.5 block text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1]"
+                      className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
                     >
                       Delivery Location{" "}
                       <span className="font-normal text-[#94A3B8]">
@@ -439,14 +435,14 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                       value={draftLocation}
                       onChange={(e) => setDraftLocation(e.target.value)}
                       placeholder="Bhiwandi, Maharashtra 421302"
-                      className="h-10.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14px] text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none focus:ring-3 focus:ring-[#1D4ED8]/15 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#60A5FA]"
+                      className="h-10 w-full rounded-md border border-[#E2E8F0] bg-white px-3.5 text-[13.5px] text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:focus:border-[#B91C1C]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="rfq-expires"
-                      className="mb-1.5 block text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1]"
+                      className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
                     >
                       Quote Needed By{" "}
                       <span className="font-normal text-[#94A3B8]">
@@ -464,7 +460,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="rfq-specs"
-                      className="mb-1.5 block text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1]"
+                      className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
                     >
                       Technical Specifications &amp; Remarks{" "}
                       <span className="font-normal text-[#94A3B8]">
@@ -477,7 +473,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                       rows={4}
                       maxLength={4000}
                       placeholder="Include load capacity, dimensions, power/voltage, material grade, or custom packaging requirements..."
-                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-[14px] leading-relaxed text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none focus:ring-3 focus:ring-[#1D4ED8]/15 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#60A5FA]"
+                      className="w-full rounded-md border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:focus:border-[#B91C1C]"
                     />
                   </div>
                 </div>
@@ -485,8 +481,8 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
             </div>
 
             {/* Footer Action Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4 dark:border-[#1E293B] dark:bg-[#0F172A]/80">
-              <span className="text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
+              <span className="text-[12.5px] text-[#475569] dark:text-[#94A3B8]">
                 Sent directly to Globalbaba Sourcing Desk
               </span>
               <div className="flex items-center gap-2.5">
@@ -495,7 +491,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                     type="button"
                     onClick={handleCancelCreate}
                     disabled={isPending}
-                    className="inline-flex h-10 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13.5px] font-semibold text-[#334155] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]"
+                    className="inline-flex h-9 items-center justify-center rounded-md border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]"
                   >
                     Cancel
                   </button>
@@ -503,7 +499,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-5 text-[13.5px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.1)] transition-colors hover:bg-[#1E40AF] disabled:opacity-60"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#B91C1C] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#991B1B] disabled:opacity-60"
                 >
                   <span>{isPending ? "Submitting..." : "Submit RFQ"}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -514,19 +510,19 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
 
           {/* Right Rail: Live RFQ Summary Preview */}
           <aside className="space-y-4 lg:col-span-4">
-            <div className="sticky top-24 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#111827]">
-              <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3.5 dark:border-[#1E293B]">
-                <h3 className="font-display text-[14.5px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+            <div className="sticky top-24 rounded-lg border border-[#E2E8F0] bg-white p-5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
+                <h3 className="font-display text-[15px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                   RFQ Summary
                 </h3>
-                <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-semibold text-[#1D4ED8] dark:bg-blue-500/15 dark:text-[#60A5FA]">
+                <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
                   Live Preview
                 </span>
               </div>
 
               <dl className="mt-4 space-y-3 text-[13px]">
                 <div>
-                  <dt className="text-[11.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                  <dt className="text-[11.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                     Requirement
                   </dt>
                   <dd className="mt-0.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -534,8 +530,8 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   </dd>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 dark:border-[#1E293B]">
-                  <dt className="text-[#64748B] dark:text-[#94A3B8]">
+                <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
+                  <dt className="text-[#475569] dark:text-[#94A3B8]">
                     Category
                   </dt>
                   <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -543,8 +539,8 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   </dd>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 dark:border-[#1E293B]">
-                  <dt className="text-[#64748B] dark:text-[#94A3B8]">
+                <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
+                  <dt className="text-[#475569] dark:text-[#94A3B8]">
                     Volume
                   </dt>
                   <dd className="font-semibold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
@@ -552,18 +548,20 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                   </dd>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 dark:border-[#1E293B]">
-                  <dt className="text-[#64748B] dark:text-[#94A3B8]">
+                <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
+                  <dt className="text-[#475569] dark:text-[#94A3B8]">
                     Target Price
                   </dt>
                   <dd className="font-semibold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
-                    {draftPrice ? `${draftCurrency} ${draftPrice} / unit` : "Open to quotes"}
+                    {draftPrice
+                      ? `${formatCurrencyAmount(draftPrice, draftCurrency)} / unit`
+                      : "Open to quotes"}
                   </dd>
                 </div>
 
                 {draftLocation.trim() && (
-                  <div className="flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 dark:border-[#1E293B]">
-                    <dt className="text-[#64748B] dark:text-[#94A3B8]">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
+                    <dt className="text-[#475569] dark:text-[#94A3B8]">
                       Delivery
                     </dt>
                     <dd className="max-w-[180px] truncate font-medium text-[#0F172A] dark:text-[#F8FAFC]">
@@ -573,8 +571,8 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                 )}
 
                 {draftExpiresAt && (
-                  <div className="flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 dark:border-[#1E293B]">
-                    <dt className="text-[#64748B] dark:text-[#94A3B8]">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
+                    <dt className="text-[#475569] dark:text-[#94A3B8]">
                       Needed By
                     </dt>
                     <dd className="font-medium tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
@@ -584,26 +582,26 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                 )}
               </dl>
 
-              <div className="mt-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#94A3B8]">
+              <div className="mt-5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
+                <p className="text-[11.5px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                   Buyer Account
                 </p>
                 <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                   <Building2
-                    className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]"
+                    className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]"
                     aria-hidden="true"
                   />
                   <span>
                     {buyer.buyerProfile?.companyName || "Company not set"}
                   </span>
                 </p>
-                <p className="mt-0.5 text-[12px] text-[#64748B] dark:text-[#94A3B8]">
+                <p className="tabular-nums mt-0.5 text-[12px] text-[#475569] dark:text-[#94A3B8]">
                   {buyer.fullName || buyer.email}
                   {buyer.phone ? ` · ${buyer.phone}` : ""}
                 </p>
                 <Link
                   href="/buyer/profile"
-                  className="mt-2 inline-block text-[12px] font-semibold text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
+                  className="mt-2 inline-block text-[12px] font-semibold text-[#B91C1C] hover:underline dark:text-[#F87171]"
                 >
                   Edit company details →
                 </Link>
@@ -614,13 +612,13 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
       )}
 
       {/* Submitted RFQs List */}
-      <section className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:border-[#1E293B] dark:bg-[#111827]">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] px-6 py-4 sm:flex-row sm:items-center dark:border-[#1E293B]">
+      <section className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4 sm:flex-row sm:items-center dark:border-[#1E293B]">
           <div>
-            <h2 className="font-display text-[16px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+            <h2 className="tabular-nums font-display text-[16px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
               Submitted RFQs ({filteredRfqs.length})
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-0.5 text-[12.5px] text-[#475569] dark:text-[#94A3B8]">
               View your submitted requests and current quotation status.
             </p>
           </div>
@@ -630,7 +628,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
               aria-label="Filter by category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[12.5px] font-medium text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+              className="h-9 rounded-md border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-medium text-[#0F172A] focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
             >
               <option value="ALL">All Categories</option>
               {CATEGORIES.map((category) => (
@@ -649,14 +647,14 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                 ? "You have not submitted any RFQs yet."
                 : "No RFQs match the selected category."}
             </p>
-            <p className="mt-1 text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-1 text-[12.5px] text-[#475569] dark:text-[#94A3B8]">
               {initialRfqs.length === 0
                 ? "Use the RFQ form above to submit your first equipment requirement."
                 : "Select All Categories to view all submitted RFQs."}
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
+          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
             {filteredRfqs.map((rfq) => {
               const category = CATEGORY_MAP.get(rfq.categoryId as CategoryId);
               const categoryName = category?.name ?? rfq.categoryId;
@@ -666,49 +664,54 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
               return (
                 <article
                   key={rfq.id}
-                  className="px-6 py-5 transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/35"
+                  className="px-5 py-4 transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/35"
                 >
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}
+                          className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}
                         >
                           {rfq.status}
                         </span>
-                        <span className="text-[12px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="text-[12px] font-medium text-[#475569] dark:text-[#94A3B8]">
                           {categoryName}
                           {rfq.subcategory ? ` · ${rfq.subcategory}` : ""}
                         </span>
                       </div>
-                      <h3 className="mt-1.5 font-display text-[16px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                      <h3 className="mt-1.5 font-display text-[15px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {rfq.title}
                       </h3>
                     </div>
 
                     <div className="shrink-0 text-left sm:text-right">
-                      <p className="inline-flex items-center gap-1 text-[12px] text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="tabular-nums inline-flex items-center gap-1 text-[12px] text-[#475569] dark:text-[#94A3B8]">
                         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{formatDate(rfq.createdAt)}</span>
                       </p>
                       {rfq.targetUnitPrice && (
                         <p className="mt-1 text-[13.5px] font-semibold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
-                          Target: {rfq.currency} {rfq.targetUnitPrice} / unit
+                          Target:{" "}
+                          {formatCurrencyAmount(
+                            rfq.targetUnitPrice,
+                            rfq.currency,
+                          )}{" "}
+                          / unit
                         </p>
                       )}
                     </div>
                   </div>
 
                   {rfq.specifications && (
-                    <p className="mt-2.5 text-[13px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
+                    <p className="mt-2 text-[13px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                       {rfq.specifications}
                     </p>
                   )}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#E2E8F0]">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] text-[#475569] dark:text-[#94A3B8]">
+                    <span className="tabular-nums inline-flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#E2E8F0]">
                       <Package
-                        className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]"
+                        className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]"
                         aria-hidden="true"
                       />
                       <span>
@@ -724,7 +727,7 @@ export function BuyerRfqsPanel({ buyer, initialRfqs }: BuyerRfqsPanelProps) {
                     )}
 
                     {rfq.expiresAt && (
-                      <span className="inline-flex items-center gap-1.5">
+                      <span className="tabular-nums inline-flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Needed by {formatDate(rfq.expiresAt)}</span>
                       </span>

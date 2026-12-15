@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { NavigationProgress } from "@/components/NavigationProgress";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const ibmPlexSans = IBM_Plex_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -39,12 +39,12 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${plusJakartaSans.variable} h-full scroll-smooth antialiased motion-reduce:scroll-auto`}
+      className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full scroll-smooth antialiased motion-reduce:scroll-auto`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full overflow-x-clip bg-[#F4F5F7] font-sans text-[#111827] transition-colors duration-200 motion-reduce:transition-none dark:bg-[#0B1120] dark:text-[#F8FAFC]">
+      <body className="min-h-full overflow-x-clip bg-[#F8FAFC] font-sans text-[#0F172A] transition-colors duration-200 motion-reduce:transition-none dark:bg-[#0B1120] dark:text-[#F8FAFC]">
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>

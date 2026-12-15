@@ -175,14 +175,14 @@ export function MobileDrawer({
 
       <div
         ref={drawerPanelRef}
-        className={`relative flex h-full w-full max-w-xs flex-col border-r border-[#E5E7EB] bg-white shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none dark:border-[#1F2937] dark:bg-[#111827] ${
+        className={`relative flex h-full w-full max-w-xs flex-col border-r border-[#E2E8F0] bg-white shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none dark:border-[#1E293B] dark:bg-[#0F172A] ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4 dark:border-[#1F2937]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5 dark:border-[#1E293B]">
           <span
             id={titleId}
-            className="font-display text-base font-bold tracking-[-0.015em] text-[#111827] dark:text-[#F8FAFC]"
+            className="font-display text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
           >
             Menu
           </span>
@@ -191,19 +191,19 @@ export function MobileDrawer({
             type="button"
             onClick={handleClose}
             aria-label="Close navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#64748B] transition-colors hover:bg-[#F4F5F7] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {/* Account actions */}
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F4F5F7] p-4 dark:border-[#1F2937] dark:bg-[#0F172A]">
+          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
             {buyer ? (
               <div>
-                <div className="flex items-center gap-2.5 text-[13.5px] font-semibold text-[#111827] dark:text-[#F8FAFC]">
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] text-[12px] font-bold text-white dark:bg-[#2563EB]">
+                <div className="flex items-center gap-2.5 text-[13.5px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0F172A] text-[12px] font-bold text-white dark:bg-[#334155]">
                     {(buyer.fullName || buyer.email).slice(0, 2).toUpperCase()}
                   </span>
                   <div className="min-w-0">
@@ -211,7 +211,7 @@ export function MobileDrawer({
                       {buyer.fullName || buyer.email.split("@")[0]}
                     </p>
                     {buyer.buyerProfile?.companyName && (
-                      <p className="flex items-center gap-1 truncate text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="flex items-center gap-1 truncate text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                         <Building2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                         <span className="truncate">
                           {buyer.buyerProfile.companyName}
@@ -224,31 +224,31 @@ export function MobileDrawer({
                   <Link
                     href="/buyer"
                     onClick={onClose}
-                    className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[12.5px] font-semibold text-[#111827] transition-colors hover:text-[#1D4ED8] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+                    className="flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-[12.5px] font-semibold text-[#0F172A] transition-colors hover:border-[#B91C1C] hover:text-[#B91C1C] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
                   >
-                    <LayoutDashboard className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" aria-hidden="true" />
+                    <LayoutDashboard className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]" aria-hidden="true" />
                     <span>Buyer Dashboard</span>
                   </Link>
                   <Link
                     href="/buyer/rfqs"
                     onClick={onClose}
-                    className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[12.5px] font-semibold text-[#111827] transition-colors hover:text-[#1D4ED8] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+                    className="flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-[12.5px] font-semibold text-[#0F172A] transition-colors hover:border-[#B91C1C] hover:text-[#B91C1C] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
                   >
-                    <ClipboardList className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" aria-hidden="true" />
+                    <ClipboardList className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]" aria-hidden="true" />
                     <span>My RFQs &amp; Quotes</span>
                   </Link>
                   <Link
                     href="/buyer/profile"
                     onClick={onClose}
-                    className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[12.5px] font-semibold text-[#111827] transition-colors hover:text-[#1D4ED8] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+                    className="flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-[12.5px] font-semibold text-[#0F172A] transition-colors hover:border-[#B91C1C] hover:text-[#B91C1C] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
                   >
-                    <UserCog className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" aria-hidden="true" />
+                    <UserCog className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]" aria-hidden="true" />
                     <span>Company Profile</span>
                   </Link>
                   <form action={signOutAction} className="pt-1">
                     <button
                       type="submit"
-                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#DC2626] px-3 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#B91C1C]"
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#B91C1C] px-3 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#991B1B]"
                     >
                       <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Sign out</span>
@@ -258,8 +258,8 @@ export function MobileDrawer({
               </div>
             ) : (
               <>
-                <div className="flex items-center gap-2.5 text-[13.5px] font-semibold text-[#111827] dark:text-[#F8FAFC]">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#334155] shadow-2xs ring-1 ring-[#E5E7EB] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:ring-[#334155]">
+                <div className="flex items-center gap-2.5 text-[13.5px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
                     <User className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span>Account</span>
@@ -271,7 +271,7 @@ export function MobileDrawer({
                       onAuthAction("login");
                       onClose();
                     }}
-                    className="inline-flex h-9 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-3 text-[13px] font-semibold tracking-[-0.01em] text-[#334155] transition-colors hover:border-[#2563EB] hover:text-[#1D4ED8] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
+                    className="inline-flex h-9 items-center justify-center rounded-md border border-[#E2E8F0] bg-white px-3 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
                   >
                     Sign in
                   </button>
@@ -281,7 +281,7 @@ export function MobileDrawer({
                       onAuthAction("signup");
                       onClose();
                     }}
-                    className="inline-flex h-9 items-center justify-center rounded-full bg-[#DC2626] px-3 text-[13px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#B91C1C]"
+                    className="inline-flex h-9 items-center justify-center rounded-md bg-[#B91C1C] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#991B1B]"
                   >
                     Join free
                   </button>
@@ -292,7 +292,7 @@ export function MobileDrawer({
 
           {/* 5 Core Categories */}
           <div>
-            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mb-2 text-[12px] font-semibold text-[#475569] dark:text-[#94A3B8]">
               Categories
             </p>
             <ul className="space-y-1">
@@ -306,10 +306,10 @@ export function MobileDrawer({
                         onSelectCategory(category.id);
                         onClose();
                       }}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium transition-colors ${
+                      className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[13px] font-medium transition-colors ${
                         isActive
                           ? "bg-[#FEF2F2] font-semibold text-[#B91C1C] dark:bg-red-500/15 dark:text-[#F87171]"
-                          : "text-[#334155] hover:bg-[#F4F5F7] hover:text-[#111827] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
+                          : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
                       }`}
                     >
                       <CategoryIcon
@@ -325,8 +325,8 @@ export function MobileDrawer({
           </div>
 
           {/* B2B Quick Actions */}
-          <div className="border-t border-[#E5E7EB] pt-5 dark:border-[#1F2937]">
-            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#94A3B8]">
+          <div className="border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
+            <p className="mb-2 text-[12px] font-semibold text-[#475569] dark:text-[#94A3B8]">
               {t.b2bSourcing}
             </p>
             <ul className="space-y-1">
@@ -338,9 +338,9 @@ export function MobileDrawer({
                       onQuickAction?.(label);
                       onClose();
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13.5px] font-medium text-[#334155] transition-colors hover:bg-[#F4F5F7] hover:text-[#DC2626] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B] dark:hover:text-[#F87171]"
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[13px] font-medium text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#B91C1C] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B] dark:hover:text-[#F87171]"
                   >
-                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] text-white dark:bg-[#2563EB]">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0F172A] text-white dark:bg-[#334155]">
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <span>{label}</span>
@@ -351,14 +351,14 @@ export function MobileDrawer({
           </div>
 
           {/* Appearance & Region Settings */}
-          <div className="space-y-3 border-t border-[#E5E7EB] pt-5 dark:border-[#1F2937]">
+          <div className="space-y-3 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
             <ThemeToggle variant="row" />
 
-            <div className="flex items-center justify-between rounded-lg bg-[#F4F5F7] px-3 py-2.5 dark:bg-[#0F172A]">
-              <span className="text-[12px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+            <div className="flex items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 dark:border-[#1E293B] dark:bg-[#0B1120]">
+              <span className="text-[12px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 {t.deliverTo}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#111827] dark:text-[#F8FAFC]">
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 <IndiaFlag />
                 <span>
                   {preferences.countryName} ({preferences.countryCode})
@@ -369,7 +369,7 @@ export function MobileDrawer({
             <div>
               <label
                 htmlFor={langId}
-                className="mb-1 block text-[12px] font-semibold text-[#334155] dark:text-[#CBD5E1]"
+                className="mb-1 block text-[12px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
               >
                 {t.languageLabel}
               </label>
@@ -377,7 +377,7 @@ export function MobileDrawer({
                 id={langId}
                 value={draftLanguage}
                 onChange={(event) => setDraftLanguage(event.target.value)}
-                className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-[13px] text-[#111827] focus:border-[#2563EB] focus:outline-none dark:border-[#1F2937] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#60A5FA]"
+                className="h-9 w-full rounded-md border border-[#E2E8F0] bg-white px-2.5 text-[13px] text-[#0F172A] focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#B91C1C]"
               >
                 {LANGUAGE_OPTIONS.map((option) => (
                   <option key={option.code} value={option.code}>
@@ -390,7 +390,7 @@ export function MobileDrawer({
             <div>
               <label
                 htmlFor={currId}
-                className="mb-1 block text-[12px] font-semibold text-[#334155] dark:text-[#CBD5E1]"
+                className="mb-1 block text-[12px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
               >
                 {t.currencyLabel}
               </label>
@@ -398,7 +398,7 @@ export function MobileDrawer({
                 id={currId}
                 value={draftCurrency}
                 onChange={(event) => setDraftCurrency(event.target.value)}
-                className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-[13px] text-[#111827] focus:border-[#2563EB] focus:outline-none dark:border-[#1F2937] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#60A5FA]"
+                className="h-9 w-full rounded-md border border-[#E2E8F0] bg-white px-2.5 text-[13px] text-[#0F172A] focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#B91C1C]"
               >
                 {CURRENCY_OPTIONS.map((option) => (
                   <option key={option.code} value={option.code}>
@@ -414,7 +414,7 @@ export function MobileDrawer({
                 onSavePreferences(draftLanguage, draftCurrency);
                 onClose();
               }}
-              className="inline-flex h-9 w-full items-center justify-center rounded-full bg-[#DC2626] text-[13px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#B91C1C]"
+              className="inline-flex h-9 w-full items-center justify-center rounded-md bg-[#B91C1C] text-[13px] font-semibold text-white transition-colors hover:bg-[#991B1B]"
             >
               {t.savePreferences}
             </button>

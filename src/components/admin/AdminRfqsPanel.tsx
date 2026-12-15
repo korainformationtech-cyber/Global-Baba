@@ -22,6 +22,7 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CATEGORIES } from "@/data/shell-data";
+import { formatCurrencyAmount } from "@/lib/format";
 import type { AdminRfqRecord } from "@/lib/admin-rfqs";
 import type { CategoryId } from "@/types/shell";
 
@@ -33,15 +34,15 @@ interface AdminRfqsPanelProps {
 const INITIAL_STATUS_STATE: AdminActionState = { status: "idle" };
 
 const STATUS_BADGE_MAP: Record<string, string> = {
-  OPEN: "border-[#DBEAFE] bg-[#EFF6FF] text-[#1D4ED8] dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-[#60A5FA]",
+  OPEN: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300",
   QUOTED:
     "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-300",
   AWARDED:
-    "border-[#C7D2FE] bg-[#EEF2FF] text-[#4338CA] dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300",
+    "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-300",
   CLOSED:
-    "border-[#E5E7EB] bg-[#F3F4F6] text-[#4B5563] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]",
+    "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]",
   EXPIRED:
-    "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
+    "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#94A3B8]",
 };
 
 const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
@@ -75,7 +76,7 @@ function AdminRfqStatusForm({
           aria-label="Update RFQ status"
           defaultValue={currentStatus}
           key={currentStatus}
-          className="h-8.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-[12.5px] font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:border-[#1D4ED8] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+          className="h-8.5 rounded-md border border-[#E2E8F0] bg-white px-2.5 text-[12.5px] font-semibold text-[#0F172A] focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
         >
           <option value="OPEN">OPEN</option>
           <option value="QUOTED">QUOTED</option>
@@ -86,7 +87,7 @@ function AdminRfqStatusForm({
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex h-8.5 items-center justify-center rounded-lg bg-[#1D4ED8] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E40AF] disabled:opacity-60"
+          className="inline-flex h-8.5 items-center justify-center rounded-md bg-[#B91C1C] px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#991B1B] disabled:opacity-60"
         >
           {isPending ? "Saving..." : "Save Status"}
         </button>
@@ -164,32 +165,32 @@ export function AdminRfqsPanel({
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F8FAFC]">
       {/* Sticky Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md dark:border-[#1E293B] dark:bg-[#111827]/95">
-        <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="mx-auto flex min-h-[64px] max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3.5">
             <BrandLogo size="compact" />
-            <span className="hidden items-center gap-1.5 rounded-md border border-[#DBEAFE] bg-[#EFF6FF] px-2.5 py-1 text-[11.5px] font-semibold text-[#1D4ED8] sm:inline-flex dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-[#60A5FA]">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11.5px] font-semibold text-[#0F172A] sm:inline-flex dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#B91C1C]" aria-hidden="true" />
               <span>Admin Sourcing Desk</span>
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden text-[12.5px] font-medium text-[#64748B] md:inline dark:text-[#94A3B8]">
+            <span className="hidden text-[12.5px] font-medium text-[#475569] md:inline dark:text-[#94A3B8]">
               {adminEmail}
             </span>
             <Link
               href="/"
-              className="inline-flex h-8.5 items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-semibold text-[#334155] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-[#CBD5E1] hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
+              className="inline-flex h-8.5 items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
             >
               <span>Marketplace</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
             </Link>
             <ThemeToggle />
             <form action={adminSignOutAction}>
               <button
                 type="submit"
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-semibold text-[#475569] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#DC2626] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-semibold text-[#475569] transition-colors hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Sign out</span>
@@ -203,35 +204,32 @@ export function AdminRfqsPanel({
         {/* Page Title & Summary Metrics */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] pb-5 lg:flex-row lg:items-end dark:border-[#1E293B]">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#94A3B8]">
-              Admin Panel · Quotation Queue
-            </p>
-            <h1 className="mt-1 font-display text-[22px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC] sm:text-[26px]">
+            <h1 className="font-display text-[24px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC] sm:text-[26px]">
               Buyer RFQs &amp; Status Management
             </h1>
-            <p className="mt-1 text-[13.5px] text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-1 text-[13px] text-[#475569] dark:text-[#94A3B8]">
               Review buyer specifications, reach out using the buyer contact card, and update status once quoted.
             </p>
           </div>
 
           <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
-            <div className="rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-center dark:border-[#1E293B] dark:bg-[#111827]">
-              <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+            <div className="rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-center dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 Total
               </p>
               <p className="font-display text-[18px] font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                 {initialRfqs.length}
               </p>
             </div>
-            <div className="rounded-lg border border-[#DBEAFE] bg-[#EFF6FF]/70 px-3.5 py-2.5 text-center dark:border-blue-500/20 dark:bg-blue-500/10">
-              <p className="text-[11px] font-medium text-[#1D4ED8] dark:text-[#60A5FA]">
+            <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2.5 text-center dark:border-amber-800/40 dark:bg-amber-950/30">
+              <p className="text-[11px] font-medium text-[#B45309] dark:text-amber-300">
                 Open
               </p>
-              <p className="font-display text-[18px] font-bold tabular-nums text-[#1D4ED8] dark:text-[#60A5FA]">
+              <p className="font-display text-[18px] font-bold tabular-nums text-[#B45309] dark:text-amber-300">
                 {openCount}
               </p>
             </div>
-            <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5]/70 px-3.5 py-2.5 text-center dark:border-emerald-700/40 dark:bg-emerald-950/30">
+            <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-2.5 text-center dark:border-emerald-700/40 dark:bg-emerald-950/30">
               <p className="text-[11px] font-medium text-[#047857] dark:text-emerald-400">
                 Quoted
               </p>
@@ -239,11 +237,11 @@ export function AdminRfqsPanel({
                 {quotedCount}
               </p>
             </div>
-            <div className="rounded-lg border border-[#C7D2FE] bg-[#EEF2FF]/70 px-3.5 py-2.5 text-center dark:border-indigo-500/20 dark:bg-indigo-500/10">
-              <p className="text-[11px] font-medium text-[#4338CA] dark:text-indigo-300">
+            <div className="rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-center dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 Awarded
               </p>
-              <p className="font-display text-[18px] font-bold tabular-nums text-[#4338CA] dark:text-indigo-300">
+              <p className="font-display text-[18px] font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                 {awardedCount}
               </p>
             </div>
@@ -251,7 +249,7 @@ export function AdminRfqsPanel({
         </div>
 
         {/* Filter & Search Toolbar */}
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:flex-row lg:items-center dark:border-[#1E293B] dark:bg-[#111827]">
+        <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-white p-3.5 lg:flex-row lg:items-center dark:border-[#1E293B] dark:bg-[#0F172A]">
           <div className="flex flex-wrap items-center gap-1.5">
             {STATUS_TABS.map((tab) => {
               const isActive = statusFilter === tab.key;
@@ -260,18 +258,18 @@ export function AdminRfqsPanel({
                   key={tab.key}
                   type="button"
                   onClick={() => setStatusFilter(tab.key)}
-                  className={`inline-flex h-8.5 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
+                  className={`inline-flex h-8.5 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-semibold transition-colors ${
                     isActive
-                      ? "bg-[#0F172A] text-white dark:bg-[#1D4ED8]"
-                      : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
+                      ? "bg-[#0F172A] text-white dark:bg-[#B91C1C]"
+                      : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`rounded px-1.5 py-0.2 text-[11px] tabular-nums ${
+                    className={`rounded-md px-1.5 py-0.2 text-[11px] tabular-nums ${
                       isActive
                         ? "bg-white/20 text-white"
-                        : "bg-[#F1F5F9] text-[#64748B] dark:bg-[#1E293B] dark:text-[#94A3B8]"
+                        : "bg-[#F8FAFC] text-[#475569] dark:bg-[#1E293B] dark:text-[#94A3B8]"
                     }`}
                   >
                     {tab.count}
@@ -292,7 +290,7 @@ export function AdminRfqsPanel({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search title, company, buyer..."
-                className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8.5 pr-3 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none sm:w-64 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                className="h-9 w-full rounded-md border border-[#E2E8F0] bg-white pl-8.5 pr-3 text-[13px] text-[#0F172A] focus:border-[#B91C1C] focus:outline-none sm:w-64 dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
               />
             </div>
 
@@ -300,7 +298,7 @@ export function AdminRfqsPanel({
               aria-label="Filter by category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[13px] font-medium text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+              className="h-9 rounded-md border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#0F172A] focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
             >
               <option value="ALL">All Categories</option>
               {CATEGORIES.map((category) => (
@@ -314,18 +312,18 @@ export function AdminRfqsPanel({
 
         {/* Aligned RFQ Cards */}
         {filteredRfqs.length === 0 ? (
-          <div className="rounded-xl border border-[#E2E8F0] bg-white px-6 py-14 text-center dark:border-[#1E293B] dark:bg-[#111827]">
+          <div className="rounded-lg border border-[#E2E8F0] bg-white px-6 py-14 text-center dark:border-[#1E293B] dark:bg-[#0F172A]">
             <p className="text-[14.5px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
               No RFQs found
             </p>
-            <p className="mt-1 text-[13px] text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-1 text-[13px] text-[#475569] dark:text-[#94A3B8]">
               {initialRfqs.length === 0
                 ? "Buyer RFQs will appear here as soon as a buyer submits one."
                 : "Try adjusting your search query or status/category filters."}
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#E2E8F0] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:divide-[#1E293B] dark:border-[#1E293B] dark:bg-[#111827]">
+          <div className="divide-y divide-[#E2E8F0] overflow-hidden rounded-lg border border-[#E2E8F0] bg-white dark:divide-[#1E293B] dark:border-[#1E293B] dark:bg-[#0F172A]">
             {filteredRfqs.map((rfq) => {
               const categoryName =
                 CATEGORY_MAP.get(rfq.categoryId as CategoryId)?.name ??
@@ -341,25 +339,25 @@ export function AdminRfqsPanel({
                     type="button"
                     onClick={() => toggleExpand(rfq.id)}
                     aria-expanded={isExpanded}
-                    className={`flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1D4ED8] dark:hover:bg-[#1E293B]/40 ${
-                      isExpanded ? "bg-[#F8FAFC]/80 dark:bg-[#0F172A]/60" : ""
+                    className={`flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B91C1C] dark:hover:bg-[#1E293B]/40 ${
+                      isExpanded ? "bg-[#F8FAFC] dark:bg-[#0B1120]/60" : ""
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span
-                          className={`inline-flex shrink-0 items-center rounded border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}
+                          className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}
                         >
                           {rfq.status}
                         </span>
-                        <h3 className="truncate font-display text-[15.5px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                        <h3 className="truncate font-display text-[14px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                           {rfq.title}
                         </h3>
                       </div>
 
-                      <p className="mt-1 flex items-center gap-1.5 text-[13px] font-medium text-[#475569] dark:text-[#94A3B8]">
+                      <p className="mt-1 flex items-center gap-1.5 text-[12.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                         <Building2
-                          className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8] dark:text-[#60A5FA]"
+                          className="h-3.5 w-3.5 shrink-0 text-[#475569] dark:text-[#94A3B8]"
                           aria-hidden="true"
                         />
                         <span className="truncate">
@@ -369,12 +367,12 @@ export function AdminRfqsPanel({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-3">
-                      <span className="hidden text-[12px] tabular-nums text-[#64748B] sm:inline dark:text-[#94A3B8]">
+                      <span className="hidden text-[12px] tabular-nums text-[#475569] sm:inline dark:text-[#94A3B8]">
                         {formatDate(rfq.createdAt)}
                       </span>
                       <ChevronDown
-                        className={`h-4 w-4 text-[#64748B] transition-transform duration-200 ${
-                          isExpanded ? "rotate-180 text-[#1D4ED8] dark:text-[#60A5FA]" : ""
+                        className={`h-4 w-4 text-[#475569] transition-transform duration-200 ${
+                          isExpanded ? "rotate-180 text-[#B91C1C] dark:text-[#F87171]" : ""
                         }`}
                         aria-hidden="true"
                       />
@@ -383,15 +381,17 @@ export function AdminRfqsPanel({
 
                   {/* Expanded Full RFQ Details */}
                   {isExpanded && (
-                    <div className="border-t border-[#E2E8F0] bg-white animate-[gb-slide-up_180ms_ease-out] motion-reduce:animate-none dark:border-[#1E293B] dark:bg-[#111827]">
-                      <div className="flex flex-col justify-between gap-3 border-b border-[#F1F5F9] bg-[#F8FAFC]/60 px-5 py-3 sm:flex-row sm:items-center dark:border-[#1E293B] dark:bg-[#0F172A]/40">
+                    <div className="border-t border-[#E2E8F0] bg-white animate-[gb-slide-up_180ms_ease-out] motion-reduce:animate-none dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 sm:flex-row sm:items-center dark:border-[#1E293B] dark:bg-[#0B1120]">
                         <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#475569] dark:text-[#CBD5E1]">
                           <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                             {categoryName}
                             {rfq.subcategory ? ` · ${rfq.subcategory}` : ""}
                           </span>
                           <span className="text-[#94A3B8]">·</span>
-                          <span>Submitted {formatDate(rfq.createdAt)}</span>
+                          <span className="tabular-nums">
+                            Submitted {formatDate(rfq.createdAt)}
+                          </span>
                         </div>
 
                         <AdminRfqStatusForm
@@ -400,12 +400,12 @@ export function AdminRfqsPanel({
                         />
                       </div>
 
-                      <div className="grid grid-cols-1 divide-y divide-[#F1F5F9] lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-[#1E293B]">
+                      <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-[#1E293B]">
                         {/* Left: 4-Cell Spec Grid + Specifications */}
                         <div className="p-5 lg:col-span-8">
                           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/60 px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]/60">
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                            <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
+                              <dt className="text-[11.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                                 Quantity
                               </dt>
                               <dd className="mt-1 text-[13.5px] font-semibold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
@@ -413,19 +413,22 @@ export function AdminRfqsPanel({
                               </dd>
                             </div>
 
-                            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/60 px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]/60">
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                            <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
+                              <dt className="text-[11.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                                 Target Price
                               </dt>
                               <dd className="mt-1 text-[13.5px] font-semibold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                                 {rfq.targetUnitPrice
-                                  ? `${rfq.currency} ${rfq.targetUnitPrice}`
+                                  ? formatCurrencyAmount(
+                                      rfq.targetUnitPrice,
+                                      rfq.currency,
+                                    )
                                   : "Open"}
                               </dd>
                             </div>
 
-                            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/60 px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]/60">
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                            <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
+                              <dt className="text-[11.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                                 Delivery City
                               </dt>
                               <dd className="mt-1 truncate text-[13px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -433,8 +436,8 @@ export function AdminRfqsPanel({
                               </dd>
                             </div>
 
-                            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/60 px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]/60">
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                            <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
+                              <dt className="text-[11.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                                 Needed By
                               </dt>
                               <dd className="mt-1 text-[13px] font-semibold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
@@ -446,11 +449,11 @@ export function AdminRfqsPanel({
                           </dl>
 
                           {rfq.specifications && (
-                            <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/50 px-3.5 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]/40">
-                              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                            <div className="mt-4 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
+                              <p className="text-[12px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                                 Technical Specifications
                               </p>
-                              <p className="mt-1 text-[13px] leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                              <p className="mt-1 text-[13px] leading-relaxed text-[#0F172A] dark:text-[#CBD5E1]">
                                 {rfq.specifications}
                               </p>
                             </div>
@@ -458,15 +461,15 @@ export function AdminRfqsPanel({
                         </div>
 
                         {/* Right: Structured Buyer Contact Card */}
-                        <div className="bg-[#F8FAFC]/40 p-5 lg:col-span-4 dark:bg-[#0F172A]/30">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#94A3B8]">
+                        <div className="bg-[#F8FAFC] p-5 lg:col-span-4 dark:bg-[#0B1120]">
+                          <p className="text-[12px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                             Buyer &amp; Company
                           </p>
 
                           <dl className="mt-3 space-y-2.5 text-[13px]">
                             <div className="flex items-start gap-2.5">
                               <Building2
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-[#60A5FA]"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#475569] dark:text-[#94A3B8]"
                                 aria-hidden="true"
                               />
                               <div className="min-w-0">
@@ -479,25 +482,25 @@ export function AdminRfqsPanel({
 
                             <div className="flex items-center gap-2.5">
                               <User
-                                className="h-4 w-4 shrink-0 text-[#64748B]"
+                                className="h-4 w-4 shrink-0 text-[#475569]"
                                 aria-hidden="true"
                               />
                               <dt className="sr-only">Contact Name</dt>
-                              <dd className="truncate text-[#334155] dark:text-[#CBD5E1]">
+                              <dd className="truncate text-[#0F172A] dark:text-[#CBD5E1]">
                                 {rfq.buyer.fullName || "Name not set"}
                               </dd>
                             </div>
 
                             <div className="flex items-center gap-2.5">
                               <Mail
-                                className="h-4 w-4 shrink-0 text-[#64748B]"
+                                className="h-4 w-4 shrink-0 text-[#475569]"
                                 aria-hidden="true"
                               />
                               <dt className="sr-only">Email</dt>
                               <dd className="min-w-0 truncate">
                                 <a
                                   href={`mailto:${rfq.buyer.email}`}
-                                  className="font-medium text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
+                                  className="font-medium text-[#B91C1C] hover:underline dark:text-[#F87171]"
                                 >
                                   {rfq.buyer.email}
                                 </a>
@@ -506,7 +509,7 @@ export function AdminRfqsPanel({
 
                             <div className="flex items-center gap-2.5">
                               <Phone
-                                className="h-4 w-4 shrink-0 text-[#64748B]"
+                                className="h-4 w-4 shrink-0 text-[#475569]"
                                 aria-hidden="true"
                               />
                               <dt className="sr-only">Phone</dt>
@@ -528,10 +531,10 @@ export function AdminRfqsPanel({
 
                             {rfq.buyer.gstNumber && (
                               <div className="border-t border-[#E2E8F0] pt-2 dark:border-[#1E293B]">
-                                <dt className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                                <dt className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                                   GSTIN
                                 </dt>
-                                <dd className="font-mono text-[12.5px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                                <dd className="tabular-nums font-mono text-[12.5px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                                   {rfq.buyer.gstNumber}
                                 </dd>
                               </div>

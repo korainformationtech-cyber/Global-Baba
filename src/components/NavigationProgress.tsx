@@ -74,9 +74,9 @@ export function NavigationProgress() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[2.5px] overflow-hidden bg-[#1D4ED8]/15 dark:bg-[#60A5FA]/20"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[2.5px] overflow-hidden bg-[#B91C1C]/15"
     >
-      <div className="h-full w-1/2 animate-[gb-progress-bar_900ms_ease-in-out_infinite] bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#DC2626]" />
+      <div className="h-full w-1/2 animate-[gb-progress-bar_900ms_ease-in-out_infinite] bg-[#B91C1C]" />
     </div>
   );
 }

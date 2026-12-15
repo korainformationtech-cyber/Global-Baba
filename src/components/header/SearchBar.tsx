@@ -47,7 +47,7 @@ export function SearchBar({
       role="search"
       aria-label="Global product and category search"
       onSubmit={handleSubmit}
-      className={`group flex h-11 w-full items-center rounded-full border-2 border-[#DC2626] bg-white pl-4 pr-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all focus-within:border-[#B91C1C] focus-within:ring-4 focus-within:ring-[#DC2626]/15 hover:border-[#B91C1C] dark:border-[#EF4444] dark:bg-[#0F172A] dark:hover:border-[#F87171] dark:focus-within:border-[#F87171] dark:focus-within:ring-[#EF4444]/20 ${className}`}
+      className={`group flex h-10 w-full items-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] pl-3.5 pr-1 transition-colors focus-within:border-[#B91C1C] focus-within:bg-white hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#0F172A] dark:hover:border-[#475569] dark:focus-within:border-[#B91C1C] ${className}`}
     >
       <label htmlFor={inputId} className="sr-only">
         Search Globalbaba categories and equipment
@@ -61,7 +61,7 @@ export function SearchBar({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         autoComplete="off"
-        className="min-w-0 flex-1 bg-transparent text-[13.5px] font-normal text-[#111827] placeholder:text-[#64748B] focus:outline-none dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 bg-transparent text-[13px] font-normal text-[#0F172A] placeholder:text-[#64748B] focus:outline-none dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] [&::-webkit-search-cancel-button]:hidden"
       />
 
       {query.length > 0 && (
@@ -69,7 +69,7 @@ export function SearchBar({
           type="button"
           onClick={handleClear}
           aria-label="Clear search query"
-          className="mr-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#64748B] transition-colors hover:bg-[#F4F5F7] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
+          className="mr-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#64748B] transition-colors hover:bg-[#E2E8F0]/60 hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -78,7 +78,7 @@ export function SearchBar({
       <button
         type="submit"
         aria-label="Search"
-        className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-4 text-[13px] font-semibold tracking-[-0.01em] text-white shadow-xs transition-all hover:from-[#B91C1C] hover:to-[#991B1B] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] sm:px-5"
+        className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#B91C1C] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] sm:px-4"
       >
         <Search className="h-4 w-4" aria-hidden="true" />
         <span className="hidden lg:inline">Search</span>

@@ -20,14 +20,14 @@ async function AdminLoginContent() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4F5F7] text-[#111827] dark:bg-[#0B1120] dark:text-[#F8FAFC]">
-      <header className="border-b border-[#E5E7EB] bg-white dark:border-[#1F2937] dark:bg-[#111827]">
-        <div className="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F8FAFC]">
+      <header className="border-b border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="mx-auto flex min-h-[64px] max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
           <BrandLogo size="compact" />
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-[13px] font-medium text-[#334155] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-medium text-[#0F172A] transition-colors hover:border-[#B91C1C] hover:text-[#B91C1C] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Marketplace</span>
@@ -48,7 +48,7 @@ export default function AdminLoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F4F5F7] p-6 dark:bg-[#0B1120]" />
+        <div className="min-h-screen bg-[#F8FAFC] p-6 dark:bg-[#0B1120]" />
       }
     >
       <AdminLoginContent />

@@ -78,14 +78,14 @@ export function Header({
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full border-b transition-all duration-300 ease-out md:border-b-0 ${
+        className={`sticky top-0 z-40 w-full border-b transition-colors duration-200 ease-out md:border-b-0 ${
           isScrolled
-            ? "border-[#E5E7EB] bg-white shadow-[0_4px_16px_rgba(15,23,42,0.06)] dark:border-[#1F2937] dark:bg-[#111827] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)]"
-            : "border-blue-200/70 bg-[#EFF6FF] shadow-none dark:border-[#1F2937] dark:bg-[#161B26]"
+            ? "border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]"
+            : "border-[#E2E8F0] bg-[#FFFFFF] dark:border-[#1E293B] dark:bg-[#0F172A]"
         }`}
       >
         {/* Primary Header Row */}
-        <div className="mx-auto flex min-h-[68px] w-full max-w-7xl items-center justify-between gap-4 px-4 py-2.5 md:min-h-[96px] lg:min-h-[108px] lg:gap-6">
+        <div className="mx-auto flex min-h-[64px] w-full max-w-7xl items-center justify-between gap-4 px-4 py-2 md:min-h-[76px] lg:gap-6">
           {/* Left: Mobile Trigger + Logo */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <button
@@ -96,7 +96,7 @@ export function Header({
               }}
               aria-label={t.openMenuAria}
               aria-expanded={isMobileMenuOpen}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#334155] transition-colors hover:bg-slate-900/5 hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#F8FAFC] md:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#F8FAFC] md:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -151,15 +151,15 @@ export function Header({
                 <>
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#334155] dark:text-[#CBD5E1] lg:h-9 lg:w-9"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#475569] dark:text-[#CBD5E1]"
                   >
-                    <User className="h-5 w-5" />
+                    <User className="h-4.5 w-4.5" />
                   </span>
 
                   <button
                     type="button"
                     onClick={() => onAuthAction("login")}
-                    className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium tracking-[-0.005em] text-[#334155] transition-colors hover:bg-slate-900/5 hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#60A5FA] lg:px-3"
+                    className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]"
                   >
                     {t.signIn}
                   </button>
@@ -167,7 +167,7 @@ export function Header({
                   <button
                     type="button"
                     onClick={() => onAuthAction("signup")}
-                    className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#DC2626] px-3.5 text-[13px] font-semibold tracking-[-0.01em] text-white shadow-xs transition-colors hover:bg-[#B91C1C] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] lg:px-4"
+                    className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#B91C1C] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] lg:px-4"
                   >
                     {t.joinFree}
                   </button>
@@ -183,7 +183,7 @@ export function Header({
                 setIsMobileMenuOpen(true);
               }}
               aria-label={t.accountOptionsAria}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#334155] transition-colors hover:bg-slate-900/5 hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#F8FAFC] md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#F8FAFC] md:hidden"
             >
               <User className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -192,11 +192,7 @@ export function Header({
 
         {/* Mobile Search Row */}
         <div
-          className={`border-t px-4 py-2.5 transition-colors duration-300 ease-out md:hidden ${
-            isScrolled
-              ? "border-[#E5E7EB] dark:border-[#1F2937]"
-              : "border-blue-200/50 dark:border-[#1F2937]"
-          }`}
+          className="border-t border-[#E2E8F0] px-4 py-2 dark:border-[#1E293B] md:hidden"
         >
           <SearchBar
             query={query}
@@ -209,11 +205,7 @@ export function Header({
         {/* Category Navigation Bar */}
         <nav
           aria-label="Primary categories"
-          className={`relative hidden border-t border-b transition-all duration-300 ease-out md:block ${
-            isScrolled
-              ? "border-t-[#E5E7EB] border-b-[#EBEBEB] bg-white dark:border-t-[#1F2937] dark:border-b-[#1F2937] dark:bg-[#111827]"
-              : "border-t-blue-200/50 border-b-transparent bg-transparent dark:border-t-[#1F2937] dark:border-b-transparent"
-          }`}
+          className="relative hidden border-t border-b border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#1E293B] dark:bg-[#0F172A] md:block"
         >
           <div className="mx-auto flex h-11 w-full max-w-7xl items-center px-4">
             <AllCategoriesMenu

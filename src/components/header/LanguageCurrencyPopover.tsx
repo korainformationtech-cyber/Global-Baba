@@ -69,10 +69,10 @@ export function LanguageCurrencyPopover({
         aria-haspopup="dialog"
         aria-label={`Set language and currency (${language.toUpperCase()} / ${currency})`}
         title={`Language: ${language.toUpperCase()} · Currency: ${currency}`}
-        className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] ${
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] ${
           isOpen
-            ? "border-[#2563EB]/25 bg-[#EFF6FF] text-[#1D4ED8] dark:border-[#3B82F6]/40 dark:bg-blue-500/15 dark:text-[#60A5FA]"
-            : "border-transparent text-[#334155] hover:bg-slate-900/5 hover:text-[#111827] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#F8FAFC]"
+            ? "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+            : "border-transparent text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#F8FAFC]"
         }`}
       >
         <Globe className="h-5 w-5" aria-hidden="true" />
@@ -84,20 +84,15 @@ export function LanguageCurrencyPopover({
         aria-labelledby={dialogTitleId}
         aria-hidden={!isOpen}
         inert={!isOpen}
-        className={`absolute right-0 top-[calc(100%+12px)] z-50 w-80 origin-top-right rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-[0_14px_34px_rgba(15,23,42,0.1)] transition-all duration-150 ease-out motion-reduce:transition-none dark:border-[#1F2937] dark:bg-[#111827] dark:shadow-[0_14px_34px_rgba(0,0,0,0.55)] ${
+        className={`absolute right-0 top-[calc(100%+10px)] z-50 w-80 origin-top-right rounded-lg border border-[#E2E8F0] bg-white p-4 shadow-sm transition-all duration-150 ease-out motion-reduce:transition-none dark:border-[#1E293B] dark:bg-[#0F172A] ${
           isOpen
             ? "pointer-events-auto visible translate-y-0 scale-100 opacity-100"
             : "pointer-events-none invisible -translate-y-1 scale-95 opacity-0"
         }`}
       >
-        <div
-          aria-hidden="true"
-          className="absolute -top-2 right-3.5 h-3.5 w-3.5 rotate-45 border-l border-t border-[#E5E7EB] bg-white dark:border-[#1F2937] dark:bg-[#111827]"
-        />
-
         <h2
           id={dialogTitleId}
-          className="font-display text-[15px] font-bold tracking-[-0.015em] text-[#111827] dark:text-[#F8FAFC]"
+          className="font-display text-[15px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
         >
           {t.title}
         </h2>
@@ -118,7 +113,7 @@ export function LanguageCurrencyPopover({
                 id={languageSelectId}
                 value={draftLanguage}
                 onChange={(event) => setDraftLanguage(event.target.value)}
-                className="h-10 w-full appearance-none rounded-lg border border-[#E5E7EB] bg-white pl-3 pr-9 text-[13px] text-[#111827] transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 dark:border-[#1F2937] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#60A5FA]"
+                className="h-9 w-full appearance-none rounded-md border border-[#E2E8F0] bg-white pl-3 pr-9 text-[13px] text-[#0F172A] transition-colors focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#B91C1C]"
               >
                 {LANGUAGE_OPTIONS.map((option) => (
                   <option key={option.code} value={option.code}>
@@ -145,7 +140,7 @@ export function LanguageCurrencyPopover({
                 id={currencySelectId}
                 value={draftCurrency}
                 onChange={(event) => setDraftCurrency(event.target.value)}
-                className="h-10 w-full appearance-none rounded-lg border border-[#E5E7EB] bg-white pl-3 pr-9 text-[13px] text-[#111827] transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 dark:border-[#1F2937] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#60A5FA]"
+                className="h-9 w-full appearance-none rounded-md border border-[#E2E8F0] bg-white pl-3 pr-9 text-[13px] text-[#0F172A] transition-colors focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#B91C1C]"
               >
                 {CURRENCY_OPTIONS.map((option) => (
                   <option key={option.code} value={option.code}>
@@ -163,7 +158,7 @@ export function LanguageCurrencyPopover({
           <button
             type="button"
             onClick={handleSave}
-            className="mt-1 inline-flex h-10 w-full items-center justify-center rounded-full bg-[#DC2626] text-[13px] font-semibold tracking-[-0.01em] text-white shadow-xs transition-colors hover:bg-[#B91C1C] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C]"
+            className="mt-1 inline-flex h-9 w-full items-center justify-center rounded-md bg-[#B91C1C] text-[13px] font-semibold text-white transition-colors hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C]"
           >
             {t.save}
           </button>

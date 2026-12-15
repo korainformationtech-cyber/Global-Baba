@@ -59,20 +59,20 @@ export function Footer({ language = "en", currency = "INR" }: FooterProps = {}) 
   };
 
   return (
-    <footer className="border-t border-[#E5E7EB] bg-white text-[#475569] transition-colors duration-200 motion-reduce:transition-none dark:border-[#1F2937] dark:bg-[#111827] dark:text-[#94A3B8]">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+    <footer className="border-t border-[#E2E8F0] bg-white text-[#475569] transition-colors duration-200 motion-reduce:transition-none dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
-              <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#111827] dark:text-[#F8FAFC]">
+              <h2 className="text-[12px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 {column.title}
               </h2>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-3 space-y-2">
                 {column.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-[13px] text-[#475569] transition-colors hover:text-[#DC2626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:text-[#94A3B8] dark:hover:text-[#F87171]"
+                      className="text-[13px] text-[#475569] transition-colors hover:text-[#B91C1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:text-[#94A3B8] dark:hover:text-[#F87171]"
                     >
                       {link.label}
                     </Link>
@@ -84,20 +84,20 @@ export function Footer({ language = "en", currency = "INR" }: FooterProps = {}) 
 
           {/* 5th Column: Stay Connected */}
           <div className="col-span-2 sm:col-span-1">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#111827] dark:text-[#F8FAFC]">
+            <h2 className="text-[12px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
               {t.stayConnected}
             </h2>
-            <p className="mt-4 text-[13px] leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-3 text-[13px] leading-relaxed text-[#475569] dark:text-[#94A3B8]">
               {t.stayConnectedDescription}
             </p>
 
-            <div className="mt-4 flex items-center gap-2.5">
+            <div className="mt-3.5 flex items-center gap-2">
               {SOCIAL_ITEMS.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
                   aria-label={item.label}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F4F5F7] text-[#334155] transition-colors hover:border-[#2563EB]/35 hover:bg-[#EFF6FF] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:border-[#1F2937] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:border-[#60A5FA]/45 dark:hover:bg-blue-500/15 dark:hover:text-[#60A5FA]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] transition-colors hover:border-[#B91C1C] hover:text-[#B91C1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:border-[#1E293B] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -110,14 +110,14 @@ export function Footer({ language = "en", currency = "INR" }: FooterProps = {}) 
               ))}
             </div>
 
-            <div className="mt-6 inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F4F5F7] px-3 py-1.5 text-[12px] font-medium text-[#334155] dark:border-[#1F2937] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
+            <div className="mt-5 inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-[12px] font-medium text-[#475569] dark:border-[#1E293B] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
               <Globe
-                className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
+                className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]"
                 aria-hidden="true"
               />
               <span>{t.regionLabel}</span>
               <IndiaFlag />
-              <span className="font-semibold text-[#111827] dark:text-[#F8FAFC]">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 India (IN) · {currency}
               </span>
             </div>
@@ -126,8 +126,8 @@ export function Footer({ language = "en", currency = "INR" }: FooterProps = {}) 
       </div>
 
       {/* Bottom Legal Bar */}
-      <div className="border-t border-[#E5E7EB] bg-[#F4F5F7]/70 transition-colors duration-200 motion-reduce:transition-none dark:border-[#1F2937] dark:bg-[#0B1120]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-[12px] text-[#64748B] dark:text-[#94A3B8] sm:flex-row sm:px-6 lg:px-8">
+      <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] transition-colors duration-200 motion-reduce:transition-none dark:border-[#1E293B] dark:bg-[#0B1120]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-4 text-[12px] text-[#475569] dark:text-[#94A3B8] sm:flex-row sm:px-6 lg:px-8">
           <p className="text-center sm:text-left">
             &copy; <span className="tabular-nums">2026</span> {t.rightsReserved}
           </p>

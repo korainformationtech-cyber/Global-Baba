@@ -16,23 +16,23 @@ export function AdminLoginForm() {
   );
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_14px_34px_rgba(15,23,42,0.06)] dark:border-[#1F2937] dark:bg-[#111827] sm:p-8">
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-[#DBEAFE] bg-[#EFF6FF] px-3 py-1 text-[11px] font-semibold text-[#1D4ED8] dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-[#60A5FA]">
-        <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+    <div className="w-full max-w-md rounded-lg border border-[#E2E8F0] bg-white p-6 dark:border-[#1E293B] dark:bg-[#0F172A] sm:p-7">
+      <div className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11.5px] font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
+        <ShieldCheck className="h-3.5 w-3.5 text-[#B91C1C]" aria-hidden="true" />
         <span>Globalbaba Admin Sourcing Desk</span>
       </div>
 
-      <h1 className="mt-4 font-display text-2xl font-bold tracking-[-0.02em] text-[#111827] dark:text-[#F8FAFC]">
+      <h1 className="mt-3.5 font-display text-[24px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
         Admin Sign In
       </h1>
-      <p className="mt-1 text-[13px] text-[#64748B] dark:text-[#94A3B8]">
+      <p className="mt-1 text-[13px] text-[#475569] dark:text-[#94A3B8]">
         Review buyer RFQs, contact buyers, and update quotation statuses.
       </p>
 
       {state.status === "error" && state.message && (
         <div
           role="alert"
-          className="mt-4 flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] font-medium text-[#B91C1C] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+          className="mt-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] font-medium text-[#B91C1C] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{state.message}</span>
@@ -43,7 +43,7 @@ export function AdminLoginForm() {
         <div>
           <label
             htmlFor="admin-email"
-            className="mb-1.5 block text-[12.5px] font-semibold text-[#334155] dark:text-[#CBD5E1]"
+            className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
           >
             Admin Email
           </label>
@@ -59,7 +59,7 @@ export function AdminLoginForm() {
               required
               autoComplete="email"
               placeholder="admin@globalbaba.com"
-              className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white pl-10 pr-3.5 text-[14px] text-[#111827] transition-colors focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 dark:border-[#1F2937] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+              className="h-10 w-full rounded-md border border-[#E2E8F0] bg-white pl-10 pr-3.5 text-[13.5px] text-[#0F172A] transition-colors focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
             />
           </div>
         </div>
@@ -67,7 +67,7 @@ export function AdminLoginForm() {
         <div>
           <label
             htmlFor="admin-password"
-            className="mb-1.5 block text-[12.5px] font-semibold text-[#334155] dark:text-[#CBD5E1]"
+            className="mb-1.5 block text-[12.5px] font-semibold text-[#0F172A] dark:text-[#CBD5E1]"
           >
             Password
           </label>
@@ -83,7 +83,7 @@ export function AdminLoginForm() {
               required
               autoComplete="current-password"
               placeholder="Enter admin password"
-              className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white pl-10 pr-3.5 text-[14px] text-[#111827] transition-colors focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 dark:border-[#1F2937] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+              className="h-10 w-full rounded-md border border-[#E2E8F0] bg-white pl-10 pr-3.5 text-[13.5px] text-[#0F172A] transition-colors focus:border-[#B91C1C] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
             />
           </div>
         </div>
@@ -91,7 +91,7 @@ export function AdminLoginForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#1D4ED8] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-60"
+          className="inline-flex h-10 w-full items-center justify-center rounded-md bg-[#B91C1C] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#991B1B] disabled:opacity-60"
         >
           {isPending ? "Signing in..." : "Sign in to Admin Panel"}
         </button>

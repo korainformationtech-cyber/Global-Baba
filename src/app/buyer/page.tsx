@@ -25,15 +25,15 @@ export const metadata: Metadata = {
 const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
 
 const STATUS_BADGE_MAP: Record<string, string> = {
-  OPEN: "bg-[#EFF6FF] text-[#1D4ED8] border-[#DBEAFE] dark:bg-blue-500/15 dark:text-[#60A5FA] dark:border-blue-500/30",
+  OPEN: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A] dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60",
   QUOTED:
     "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0] dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/60",
   AWARDED:
-    "bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE] dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30",
+    "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0] dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/60",
   CLOSED:
-    "bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:border-[#334155]",
+    "bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:border-[#334155]",
   EXPIRED:
-    "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] dark:bg-red-950/50 dark:text-red-300 dark:border-red-900/60",
+    "bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] dark:bg-[#1E293B] dark:text-[#94A3B8] dark:border-[#334155]",
 };
 
 function formatDate(iso: string): string {
@@ -63,16 +63,13 @@ async function BuyerDashboardContent() {
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-end dark:border-[#1E293B]">
           <div className="min-w-0">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#94A3B8]">
-              Procurement Overview
-            </p>
-            <h1 className="mt-1 font-display text-[22px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC] sm:text-[26px]">
+            <h1 className="font-display text-[24px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC] sm:text-[26px]">
               Welcome back, {displayName}
             </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#475569] dark:text-[#94A3B8]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 <Building2
-                  className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]"
+                  className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <span>{companyName}</span>
@@ -85,16 +82,16 @@ async function BuyerDashboardContent() {
           <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             <Link
               href="/buyer/rfqs"
-              className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E40AF]"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#B91C1C] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#991B1B]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>New RFQ</span>
             </Link>
             <Link
               href="/buyer/profile"
-              className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-[#CBD5E1] hover:bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
             >
-              <UserCog className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+              <UserCog className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
               <span>Company Profile</span>
             </Link>
           </div>
@@ -104,93 +101,93 @@ async function BuyerDashboardContent() {
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Link
             href="/buyer/rfqs"
-            className="group rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-[#1D4ED8]/45 hover:shadow-sm dark:border-[#1E293B] dark:bg-[#111827]"
+            className="group rounded-lg border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#B91C1C]/45 dark:border-[#1E293B] dark:bg-[#0F172A]"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+              <span className="text-[12.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 Submitted RFQs
               </span>
               <ClipboardList
-                className="h-4 w-4 text-[#94A3B8] transition-colors group-hover:text-[#1D4ED8]"
+                className="h-4 w-4 text-[#94A3B8] transition-colors group-hover:text-[#B91C1C]"
                 aria-hidden="true"
               />
             </div>
-            <p className="mt-2 font-display text-[26px] font-bold tabular-nums tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="mt-2 font-display text-[24px] font-bold tabular-nums tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
               {rfqs.length}
             </p>
-            <p className="mt-1 text-[12px] font-medium text-[#1D4ED8] dark:text-[#60A5FA]">
+            <p className="mt-1 text-[12px] font-semibold text-[#B91C1C] dark:text-[#F87171]">
               View or submit requests →
             </p>
           </Link>
 
           <Link
             href="/buyer/profile"
-            className="group rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-[#1D4ED8]/45 hover:shadow-sm dark:border-[#1E293B] dark:bg-[#111827]"
+            className="group rounded-lg border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#B91C1C]/45 dark:border-[#1E293B] dark:bg-[#0F172A]"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+              <span className="text-[12.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 Tax &amp; GST Registration
               </span>
               <Building2
-                className="h-4 w-4 text-[#94A3B8] transition-colors group-hover:text-[#1D4ED8]"
+                className="h-4 w-4 text-[#94A3B8] transition-colors group-hover:text-[#B91C1C]"
                 aria-hidden="true"
               />
             </div>
-            <p className="mt-2 font-display text-[20px] font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="mt-2 font-display text-[18px] font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
               {gstNumber || taxId ? (
                 <span className="text-[#047857] dark:text-emerald-400">
                   Configured
                 </span>
               ) : (
-                <span className="text-[#64748B] dark:text-[#94A3B8]">
+                <span className="text-[#475569] dark:text-[#94A3B8]">
                   Not added yet
                 </span>
               )}
             </p>
-            <p className="mt-2 text-[12px] font-medium text-[#64748B] group-hover:text-[#1D4ED8] dark:text-[#94A3B8] dark:group-hover:text-[#60A5FA]">
-              {gstNumber ? `GSTIN: ${gstNumber}` : "Add GSTIN or Tax ID →"}
+            <p className="tabular-nums mt-1.5 text-[12px] font-medium text-[#475569] group-hover:text-[#B91C1C] dark:text-[#94A3B8]">
+              {gstNumber ? `GSTIN: ${gstNumber}` : taxId ? `Tax ID: ${taxId}` : "Add GSTIN or Tax ID →"}
             </p>
           </Link>
 
           <Link
             href="/buyer/profile"
-            className="group rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-[#1D4ED8]/45 hover:shadow-sm dark:border-[#1E293B] dark:bg-[#111827]"
+            className="group rounded-lg border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#B91C1C]/45 dark:border-[#1E293B] dark:bg-[#0F172A]"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+              <span className="text-[12.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 Sourcing Categories
               </span>
               <ArrowRight
-                className="h-4 w-4 text-[#94A3B8] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1D4ED8]"
+                className="h-4 w-4 text-[#94A3B8] transition-colors group-hover:text-[#B91C1C]"
                 aria-hidden="true"
               />
             </div>
-            <p className="mt-2 font-display text-[26px] font-bold tabular-nums tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="mt-2 font-display text-[24px] font-bold tabular-nums tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
               {buyer.buyerProfile?.interestedCategories.length ?? 0}{" "}
-              <span className="text-[14px] font-medium text-[#64748B]">
+              <span className="text-[14px] font-medium text-[#475569]">
                 / {CATEGORIES.length}
               </span>
             </p>
-            <p className="mt-1 text-[12px] font-medium text-[#64748B] group-hover:text-[#1D4ED8] dark:text-[#94A3B8] dark:group-hover:text-[#60A5FA]">
+            <p className="mt-1 text-[12px] font-medium text-[#475569] group-hover:text-[#B91C1C] dark:text-[#94A3B8]">
               Manage procurement focus →
             </p>
           </Link>
         </section>
 
         {/* Recent RFQs Table */}
-        <section className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-[#1E293B] dark:bg-[#111827]">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 dark:border-[#1E293B]">
+        <section className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4 dark:border-[#1E293B]">
             <div>
-              <h2 className="font-display text-[15.5px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+              <h2 className="font-display text-[16px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 Recent RFQs
               </h2>
-              <p className="mt-0.5 text-[12px] text-[#64748B] dark:text-[#94A3B8]">
+              <p className="mt-0.5 text-[12px] text-[#475569] dark:text-[#94A3B8]">
                 Your latest equipment requests submitted to Globalbaba Sourcing Desk.
               </p>
             </div>
             <Link
               href="/buyer/rfqs"
-              className="text-[12.5px] font-semibold text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
+              className="tabular-nums text-[12.5px] font-semibold text-[#B91C1C] hover:underline dark:text-[#F87171]"
             >
               View all ({rfqs.length})
             </Link>
@@ -201,12 +198,12 @@ async function BuyerDashboardContent() {
               <p className="text-[14px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 No RFQs submitted yet
               </p>
-              <p className="mt-1 text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
+              <p className="mt-1 text-[12.5px] text-[#475569] dark:text-[#94A3B8]">
                 Submit your first equipment request to receive curated bulk quotes.
               </p>
               <Link
                 href="/buyer/rfqs"
-                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 text-[13px] font-semibold text-white hover:bg-[#1E40AF]"
+                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#B91C1C] px-4 text-[13px] font-semibold text-white hover:bg-[#991B1B]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Submit First RFQ</span>
@@ -215,16 +212,16 @@ async function BuyerDashboardContent() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[13px]">
-                <thead className="border-b border-[#F1F5F9] bg-[#F8FAFC] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#64748B] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]">
+                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[12px] font-semibold text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1120] dark:text-[#94A3B8]">
                   <tr>
-                    <th className="px-6 py-3">Request</th>
+                    <th className="px-5 py-3">Request</th>
                     <th className="px-4 py-3">Category</th>
                     <th className="px-4 py-3">Quantity</th>
                     <th className="px-4 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Submitted</th>
+                    <th className="px-5 py-3 text-right">Submitted</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
                   {recentRfqs.map((rfq) => {
                     const catName =
                       CATEGORY_MAP.get(rfq.categoryId as CategoryId)?.shortLabel ??
@@ -237,10 +234,10 @@ async function BuyerDashboardContent() {
                         key={rfq.id}
                         className="transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/35"
                       >
-                        <td className="px-6 py-3.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                        <td className="px-5 py-3.5 text-[14px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                           <Link
                             href="/buyer/rfqs"
-                            className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA]"
+                            className="hover:text-[#B91C1C] dark:hover:text-[#F87171]"
                           >
                             {rfq.title}
                           </Link>
@@ -253,12 +250,12 @@ async function BuyerDashboardContent() {
                         </td>
                         <td className="px-4 py-3.5">
                           <span
-                            className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}
+                            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}
                           >
                             {rfq.status}
                           </span>
                         </td>
-                        <td className="px-6 py-3.5 text-right tabular-nums text-[#64748B] dark:text-[#94A3B8]">
+                        <td className="px-5 py-3.5 text-right tabular-nums text-[#475569] dark:text-[#94A3B8]">
                           {formatDate(rfq.createdAt)}
                         </td>
                       </tr>
@@ -271,14 +268,14 @@ async function BuyerDashboardContent() {
         </section>
 
         {/* Quick-Jump Categories */}
-        <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-[#1E293B] dark:bg-[#111827]">
+        <section className="rounded-lg border border-[#E2E8F0] bg-white p-5 dark:border-[#1E293B] dark:bg-[#0F172A]">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-[14.5px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+            <h2 className="font-display text-[16px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
               Browse Equipment Categories
             </h2>
             <Link
               href="/"
-              className="text-[12.5px] font-semibold text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
+              className="text-[12.5px] font-semibold text-[#B91C1C] hover:underline dark:text-[#F87171]"
             >
               Marketplace →
             </Link>
@@ -289,14 +286,12 @@ async function BuyerDashboardContent() {
               <Link
                 key={category.id}
                 href={`/categories/${category.id}`}
-                className="group flex items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/70 px-3 py-2.5 transition-colors hover:border-[#1D4ED8]/45 hover:bg-white dark:border-[#1E293B] dark:bg-[#0F172A]/60 dark:hover:border-[#60A5FA]/45"
+                className="group flex items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 transition-colors hover:border-[#B91C1C]/45 hover:bg-white dark:border-[#1E293B] dark:bg-[#0B1120]"
               >
-                <span
-                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${category.accentClass}`}
-                >
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
                   <CategoryIcon name={category.icon} className="h-3.5 w-3.5" />
                 </span>
-                <span className="truncate text-[13px] font-semibold text-[#0F172A] group-hover:text-[#1D4ED8] dark:text-[#F8FAFC] dark:group-hover:text-[#60A5FA]">
+                <span className="truncate text-[13px] font-semibold text-[#0F172A] group-hover:text-[#B91C1C] dark:text-[#F8FAFC] dark:group-hover:text-[#F87171]">
                   {category.shortLabel}
                 </span>
               </Link>

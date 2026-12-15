@@ -152,10 +152,10 @@ export function RfqDeadlineCalendar({
           onClick={handleToggleOpen}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
-          className={`flex h-10.5 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3.5 text-left text-[14px] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all focus:outline-none dark:bg-[#0F172A] ${
+          className={`flex h-10 w-full items-center justify-between gap-2 rounded-md border bg-white px-3.5 text-left text-[13.5px] transition-colors focus:outline-none dark:bg-[#0B1120] ${
             isOpen
-              ? "border-[#1D4ED8] ring-3 ring-[#1D4ED8]/15 dark:border-[#60A5FA]"
-              : "border-[#CBD5E1] hover:border-[#94A3B8] dark:border-[#334155] dark:hover:border-[#475569]"
+              ? "border-[#B91C1C] dark:border-[#B91C1C]"
+              : "border-[#E2E8F0] hover:border-[#CBD5E1] dark:border-[#334155] dark:hover:border-[#475569]"
           }`}
         >
           <span className="flex items-center gap-2.5 truncate">
@@ -189,7 +189,7 @@ export function RfqDeadlineCalendar({
         <div
           role="dialog"
           aria-label="Choose quote deadline date"
-          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[296px] rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_16px_40px_rgba(15,23,42,0.14)] animate-[gb-fade-in_120ms_ease-out] motion-reduce:animate-none dark:border-[#1E293B] dark:bg-[#111827] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)]"
+          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[296px] rounded-lg border border-[#E2E8F0] bg-white p-4 shadow-sm animate-[gb-fade-in_120ms_ease-out] motion-reduce:animate-none dark:border-[#1E293B] dark:bg-[#0F172A]"
         >
           {/* Month / Year Navigation */}
           <div className="flex items-center justify-between gap-2 pb-3">
@@ -198,12 +198,12 @@ export function RfqDeadlineCalendar({
               onClick={handlePrevMonth}
               disabled={isAtCurrentMonth}
               aria-label="Previous month"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#334155] transition-colors hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-35 dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] text-[#475569] transition-colors hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-35 dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <span className="font-display text-[13.5px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+            <span className="font-display text-[13.5px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
               {MONTH_NAMES[viewMonth]} {viewYear}
             </span>
 
@@ -211,7 +211,7 @@ export function RfqDeadlineCalendar({
               type="button"
               onClick={handleNextMonth}
               aria-label="Next month"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#334155] transition-colors hover:bg-[#F8FAFC] dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] text-[#475569] transition-colors hover:bg-[#F8FAFC] dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -248,14 +248,14 @@ export function RfqDeadlineCalendar({
                   onClick={() => handleSelectDate(cell.iso)}
                   aria-label={formatDisplayDate(cell.iso)}
                   aria-pressed={isSelected}
-                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[12.5px] tabular-nums transition-colors ${
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-md text-[12.5px] tabular-nums transition-colors ${
                     isPast
                       ? "cursor-not-allowed text-[#CBD5E1] line-through dark:text-[#475569]"
                       : isSelected
-                        ? "bg-[#1D4ED8] font-bold text-white shadow-xs dark:bg-[#2563EB]"
+                        ? "bg-[#B91C1C] font-semibold text-white"
                         : isToday
-                          ? "border border-[#1D4ED8]/50 bg-[#EFF6FF] font-bold text-[#1D4ED8] hover:bg-[#DBEAFE] dark:border-[#60A5FA]/50 dark:bg-blue-500/15 dark:text-[#60A5FA]"
-                          : "font-medium text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#E2E8F0] dark:hover:bg-[#1E293B]"
+                          ? "border border-[#B91C1C]/45 bg-[#FEF2F2] font-semibold text-[#B91C1C] dark:border-[#B91C1C]/50 dark:bg-red-500/15 dark:text-[#F87171]"
+                          : "font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#E2E8F0] dark:hover:bg-[#1E293B]"
                   }`}
                 >
                   {cell.day}
@@ -265,11 +265,11 @@ export function RfqDeadlineCalendar({
           </div>
 
           {/* Quick Footer */}
-          <div className="mt-3 flex items-center justify-between border-t border-[#F1F5F9] pt-2.5 text-[12px] dark:border-[#1E293B]">
+          <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] pt-2.5 text-[12px] dark:border-[#1E293B]">
             <button
               type="button"
               onClick={() => handleSelectDate(todayIso)}
-              className="font-semibold text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
+              className="font-semibold text-[#B91C1C] hover:underline dark:text-[#F87171]"
             >
               Today
             </button>

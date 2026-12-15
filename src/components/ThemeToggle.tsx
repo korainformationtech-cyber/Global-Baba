@@ -67,20 +67,20 @@ export function ThemeToggle({ variant = "icon" }: ThemeToggleProps) {
         onClick={handleToggle}
         aria-pressed={isDark}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        className="flex w-full items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F4F5F7] px-3 py-2.5 text-[13px] font-semibold text-[#111827] transition-all active:scale-95 motion-reduce:transition-none hover:border-[#DC2626]/50 dark:border-[#1F2937] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#EF4444]/50"
+        className="flex w-full items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[13px] font-semibold text-[#0F172A] transition-colors hover:border-[#B91C1C]/40 dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
       >
         <span className="flex items-center gap-2.5">
           <Moon
-            className="h-4 w-4 text-[#1D4ED8] dark:hidden"
+            className="h-4 w-4 text-[#475569] dark:hidden"
             aria-hidden="true"
           />
           <Sun
-            className="hidden h-4 w-4 text-[#EF4444] dark:block"
+            className="hidden h-4 w-4 text-[#B91C1C] dark:block"
             aria-hidden="true"
           />
           <span>Appearance</span>
         </span>
-        <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#475569] ring-1 ring-[#E5E7EB] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:ring-[#334155]">
+        <span className="rounded-md border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
           <span className="dark:hidden">Light</span>
           <span className="hidden dark:inline">Dark</span>
         </span>
@@ -95,11 +95,11 @@ export function ThemeToggle({ variant = "icon" }: ThemeToggleProps) {
       aria-pressed={isDark}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-transparent text-[#334155] transition-all active:scale-95 motion-reduce:transition-none hover:bg-slate-900/5 hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#F8FAFC]"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-transparent text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:text-[#CBD5E1] dark:hover:bg-white/10 dark:hover:text-[#F8FAFC]"
     >
-      <Moon className="h-[18px] w-[18px] text-[#1D4ED8] dark:hidden" aria-hidden="true" />
+      <Moon className="h-[18px] w-[18px] text-[#475569] dark:hidden" aria-hidden="true" />
       <Sun
-        className="hidden h-[18px] w-[18px] text-[#EF4444] dark:block"
+        className="hidden h-[18px] w-[18px] text-[#F87171] dark:block"
         aria-hidden="true"
       />
     </button>

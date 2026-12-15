@@ -26,7 +26,7 @@ export default function BuyerProfilePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F4F5F7] p-6 dark:bg-[#0B1120]" />
+        <div className="min-h-screen bg-[#F8FAFC] p-6 dark:bg-[#0B1120]" />
       }
     >
       <BuyerProfileContent />

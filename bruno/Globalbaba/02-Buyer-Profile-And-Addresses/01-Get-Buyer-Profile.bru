@@ -31,6 +31,12 @@ docs {
   - `public.users` (`User`): `id`, `email`, `phone`, `fullName`, `avatarUrl`, `role`, `status`, `onboardingCompleted`, `preferredLanguage`, `preferredCurrency`, `countryCode`
   - `public.buyer_profiles` (`BuyerProfile`): `id`, `companyName`, `businessType`, `gstNumber`, `taxId`, `verificationStatus`, `interestedCategories`, `annualPurchaseRange`
 
+  ## End-to-End Flow
+  1. Client sends `GET /api/buyer/profile` with `Authorization: Bearer {{accessToken}}` or SSR Supabase session cookies.
+  2. `authenticateBuyerRequest()` verifies the Supabase user (`401` if missing/invalid).
+  3. Queries `public.users` and `public.buyer_profiles` for `id = authUser.id`.
+  4. If the `public.users` row does not exist yet (e.g. first login), `syncBuyerUserFromAuth()` provisions it before returning `200 OK { user, buyerProfile }`.
+
   ## Sample `200 OK` Response
 
   ```json

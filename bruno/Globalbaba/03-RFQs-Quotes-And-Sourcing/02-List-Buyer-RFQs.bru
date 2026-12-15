@@ -35,6 +35,12 @@ docs {
   - `status`: `OPEN` | `QUOTED` | `AWARDED` | `CLOSED` | `EXPIRED`
   - `categoryId`: `material-handling` | `lights-lighting` | `industrial-machine` | `sports-entertainment` | `gym-equipments`
 
+  ## End-to-End Flow
+  1. Client sends `GET /api/buyer/rfqs` (optionally filtered by `?status=` and/or `?categoryId=`) with Bearer token or SSR session cookies.
+  2. `authenticateBuyerRequest()` verifies the buyer session (`401` if unauthenticated).
+  3. `listBuyerRfqs(authUser.id, filters)` queries `public.rfqs` scoped strictly to `buyerId = authUser.id`, ordered newest first, with quote counts (`internalVendorCode` is never selected).
+  4. Returns `200 OK { rfqs }`.
+
   ## Sample `200 OK` Response
 
   ```json

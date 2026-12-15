@@ -58,6 +58,12 @@ docs {
 
   > Note: `verificationStatus` and `role` are server-managed and cannot be escalated by the buyer payload.
 
+  ## End-to-End Flow
+  1. **Company Profile Edit (`/buyer/profile`):** Buyer edits company/tax/contact/category fields and submits via `updateBuyerProfileAction` or `PATCH /api/buyer/profile`.
+  2. **Language & Currency Selector (`/` header & drawer):** Logged-in buyers saving language/currency in `GlobalAppShell.tsx` call `PATCH /api/buyer/profile` with `{ preferredLanguage, preferredCurrency }` (logged-out guests only update in-memory session state).
+  3. Server authenticates via `authenticateBuyerRequest()`, validates payload with `parseBuyerProfileUpdate()`, updates `public.users` and `public.buyer_profiles` via `updateBuyerProfileRecord()`, and calls `revalidatePath("/buyer/profile")`, `revalidatePath("/buyer")`, and `revalidatePath("/", "layout")`.
+  4. Returns `200 OK { updated: true, user, buyerProfile }`.
+
   ## Sample `200 OK` Response
 
   ```json

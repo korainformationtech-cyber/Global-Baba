@@ -7,7 +7,7 @@ import type { BuyerBusinessType, BuyerSession } from "@/types/auth";
 
 const VALID_BUSINESS_TYPES = new Set<BuyerBusinessType>([
   "MANUFACTURER",
-  "WHOLESALER",
+  "WHOLESALER",  
   "RETAILER",
   "CONTRACTOR",
   "INSTITUTION",

@@ -1,0 +1,51 @@
+meta {
+  name: GET / POST Per-RFQ Direct Chat
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/buyer/rfqs/{{rfqId}}/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "body": "Please confirm if 18% GST tax invoice and unloading at Bhiwandi Hub are included."
+  }
+}
+
+docs {
+  # Per-RFQ Direct Chat with Globalbaba Sourcing Desk
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/[rfqId]/chat/route.ts` (`GET` & `POST`) backed by `getOrCreateBuyerRfqChatThread()` and `sendBuyerRfqChatMessage()` in `src/lib/buyer-rfqs.ts`, and rendered in the slide-over Chat Drawer on `/buyer/rfqs`.
+
+  ## Endpoints
+  - `GET /api/buyer/rfqs/{{rfqId}}/chat` — Opens (or initializes) the dedicated `SourcingThread` for `rfqId`, resets `unreadBuyerCount = 0`, and marks `SOURCING_DESK` messages `isRead = true`.
+  - `POST /api/buyer/rfqs/{{rfqId}}/chat` — Sends a direct `BUYER` message on that RFQ's thread (`status = 'WAITING_ON_DESK'`), completely independent of quote rejection/negotiation.
+
+  ## Sample `201 Created` Response
+
+  ```json
+  {
+    "message": {
+      "id": "cm4msg0010",
+      "threadId": "cm4thread0001",
+      "senderType": "BUYER",
+      "senderUserId": "{{buyerId}}",
+      "body": "Please confirm if 18% GST tax invoice and unloading at Bhiwandi Hub are included.",
+      "attachmentUrls": [],
+      "isRead": true,
+      "createdAt": "2026-12-17T06:30:00.000Z"
+    },
+    "threadStatus": "WAITING_ON_DESK"
+  }
+  ```
+}

@@ -35,6 +35,10 @@ docs {
   | Field | Prisma Type | Postgres Type | Constraints / Defaults |
   | :--- | :--- | :--- | :--- |
   | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `rfqRef` | `String?` | `TEXT` | `@unique` (10-char uppercase reference code; auto-retried on `P2002` collision, used in admin search & buyer quote emails) |
+  | `parentRfqId` | `String?` | `TEXT` | nullable, self-FK -> `rfqs.id` (`ON DELETE SET NULL`), links negotiated revision RFQs |
+  | `revisionNumber` | `Int` | `INTEGER` | `@default(1)`, `NOT NULL` (`1` = original, `2+` = negotiated revision) |
+  | `rejectedQuoteId` | `String?` | `TEXT` | nullable, audit reference to the rejected quote that triggered this revision |
   | `buyerId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
   | `title` | `String` | `TEXT` | `NOT NULL` |
   | `categoryId` | `String` | `TEXT` | `NOT NULL` |
@@ -51,10 +55,11 @@ docs {
   | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL` |
   | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL` |
 
-  **Relations:** `buyer` (`User`), `quotes` (`RfqQuote[]`), `sourcingThreads` (`SourcingThread[]`), `orders` (`Order[]`)
+  **Relations:** `buyer` (`User`), `parentRfq` (`Rfq?`), `revisions` (`Rfq[]`), `quotes` (`RfqQuote[]`), `sourcingThreads` (`SourcingThread[]`), `orders` (`Order[]`)
   **Indexes:**
   - `rfqs_buyerId_status_idx` (`buyerId`, `status`)
   - `rfqs_categoryId_idx` (`categoryId`)
+  - `rfqs_parentRfqId_idx` (`parentRfqId`)
 
   ---
 
@@ -73,6 +78,7 @@ docs {
   | `notes` | `String?` | `TEXT` | nullable, buyer-visible |
   | `status` | `QuoteStatus` | `"QuoteStatus"` | `@default(SUBMITTED)`, `NOT NULL`, buyer-visible |
   | `validUntil` | `DateTime?` | `TIMESTAMP(3)` | nullable, buyer-visible |
+  | `buyerNotifiedAt` | `DateTime?` | `TIMESTAMP(3)` | nullable, timestamp when buyer quotation email was delivered (admin-visible) |
   | `createdAt` | `DateTime` | `TIMESTAMP(3)` | `@default(now())`, `NOT NULL`, buyer-visible |
   | `updatedAt` | `DateTime` | `TIMESTAMP(3)` | `@updatedAt`, `NOT NULL`, buyer-visible |
 
@@ -87,6 +93,10 @@ docs {
   | Field | Prisma Type | Postgres Type | Constraints / Defaults |
   | :--- | :--- | :--- | :--- |
   | `id` | `String` | `TEXT` | `@id @default(cuid())` |
+  | `rfqRef` | `String?` | `TEXT` | `@unique` (10-char uppercase reference code; auto-retried on `P2002` collision, used in admin search & buyer quote emails) |
+  | `parentRfqId` | `String?` | `TEXT` | nullable, self-FK -> `rfqs.id` (`ON DELETE SET NULL`), links negotiated revision RFQs |
+  | `revisionNumber` | `Int` | `INTEGER` | `@default(1)`, `NOT NULL` (`1` = original, `2+` = negotiated revision) |
+  | `rejectedQuoteId` | `String?` | `TEXT` | nullable, audit reference to the rejected quote that triggered this revision |
   | `buyerId` | `String` | `UUID` | `NOT NULL`, FK -> `users.id` (`ON DELETE CASCADE`) |
   | `rfqId` | `String?` | `TEXT` | nullable, FK -> `rfqs.id` (`ON DELETE SET NULL`) |
   | `subject` | `String` | `TEXT` | `NOT NULL` |

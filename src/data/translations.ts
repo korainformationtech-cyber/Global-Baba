@@ -1,4 +1,4 @@
-export type SupportedLanguage = "en" | "hi" | "es" | "fr" | "de";
+export type SupportedLanguage = "en" | "hi" | "es" | "fr" | "de" | "ja";
 
 export interface SiteTranslations {
   header: {
@@ -125,7 +125,7 @@ const EN_TRANSLATIONS: SiteTranslations = {
     heroTitlePrefix: "Bulk Equipment Procurement for",
     heroTitleHighlight: "Businesses",
     heroSubtitle:
-      "Compare wholesale lines across 5 industrial categories or submit one RFQ to receive Managed QC quotes with GST-compliant invoicing.",
+      "Buy industrial & commercial equipment in bulk. Browse 5 categories or submit one RFQ to get official GST quotes within 4 hours.",
     heroCtaRfq: "Request a Bulk Quote (RFQ)",
     heroCtaExplore: "Explore Equipment & MOQ",
     trustHighlights: [
@@ -612,12 +612,118 @@ const DE_TRANSLATIONS: SiteTranslations = {
   },
 };
 
+const JA_TRANSLATIONS: SiteTranslations = {
+  header: {
+    searchPlaceholder:
+      "マテリアルハンドリング、照明、産業機械などを検索...",
+    signIn: "ログイン",
+    joinFree: "無料登録",
+    allCategories: "すべてのカテゴリー",
+    openMenuAria: "ナビゲーションメニューを開く",
+    accountOptionsAria: "アカウント設定",
+  },
+  languagePopover: {
+    ariaLabel: "言語と通貨の設定",
+    title: "言語と通貨の設定",
+    description:
+      "ご希望の言語と通貨を選択してください。設定はいつでも変更できます。",
+    languageLabel: "言語",
+    currencyLabel: "通貨",
+    save: "保存",
+    saving: "保存中...",
+    savedToast: "設定をアカウントに保存しました",
+    guestSavedToast: "このセッションの言語と通貨を更新しました",
+    saveErrorToast:
+      "アカウントに設定を保存できませんでした。もう一度お試しください。",
+  },
+  mobileDrawer: {
+    b2bSourcing: "B2B調達",
+    deliverTo: "配送先",
+    languageLabel: "言語",
+    currencyLabel: "通貨",
+    savePreferences: "設定を保存",
+    saving: "保存中...",
+  },
+  landing: {
+    heroBadge: "産業・商業機器向けB2Bマーケットプレイス",
+    heroTitlePrefix: "法人向け機器の大口調達：",
+    heroTitleHighlight: "ビジネスを加速",
+    heroSubtitle:
+      "5つの産業カテゴリーで卸売ラインを比較、または認証済みサプライヤーからGST対応請求書付きの見積もり(RFQ)を依頼できます。",
+    heroCtaRfq: "一括見積もりを依頼 (RFQ)",
+    heroCtaExplore: "機器とMOQを見る",
+    trustHighlights: [
+      "5つの産業・商業カテゴリー",
+      "認証済み品質と仕様",
+      "GST対応のB2B請求書発行",
+      "ソーシングデスクが4時間以内に回答",
+    ],
+    showingMatchesFor: "検索結果：",
+    clearSearch: "検索をクリア",
+    sourceByCategory: "カテゴリーから探す",
+    clear: "クリア",
+    customSpecsPrompt:
+      "カスタム仕様や複数カテゴリーにまたがる大口注文ですか？",
+    submitRfq: "RFQを送信",
+    welcomeBack: "おかえりなさい、",
+    dashboard: "ダッシュボード",
+    myRfqs: "マイRFQ",
+    businessBuyerPrompt: "法人バイヤーですか？",
+    createB2bAccount: "B2Bアカウントを作成",
+    signIn: "ログイン",
+    joinFree: "無料登録",
+    directB2bSourcing: "ダイレクトB2B調達",
+    oneRequestTitle: "1つの依頼で複数の見積もり",
+    oneRequestDescription:
+      "仕様と数量を一度入力するだけで、品質管理されたGlobalbaba公式見積もりを取得できます。",
+    quoteResponseLabel: "見積もり回答",
+    managedQcLabel: "管理された品質検査",
+    requestForQuotation: "見積依頼 (RFQ)",
+    featuredEyebrow: "卸売・大口供給",
+    featuredHeading: "注目の産業・商業機器",
+    featuredSubtitle:
+      "B2B参考単価、最小発注数量（MOQ）、リードタイムをご確認ください。",
+    requestCustomQuote: "カスタム見積もりを依頼",
+    noListingsMatch: "現在の条件に一致する機器が見つかりません。",
+    resetFilters: "フィルターをリセット",
+    leadTimePrefix: "納期目安：",
+    viewSpecs: "仕様を見る",
+    requestQuote: "見積もりを依頼",
+    howItWorksEyebrow: "シンプルなB2Bワークフロー",
+    howItWorksHeading: "Globalbaba調達の仕組み",
+    howItWorksSubtitle:
+      "信頼性の高い仕様、認証済みサプライヤー、透明な卸売価格を必要とする調達チーム向けに設計されています。",
+    stepPrefix: "ステップ",
+    buyerSegmentsEyebrow: "法人バイヤーのために構築",
+    buyerSegmentsHeading: "対応する業界・業種",
+    bottomCtaTitle: "産業・商業機器の調達の準備はできましたか？",
+    bottomCtaBuyerSubtitle:
+      "バイヤーワークスペースを開いて、新しいRFQを送信したりGST会社プロフィールを更新できます。",
+    bottomCtaGuestSubtitle:
+      "60秒で無料の法人バイヤーアカウントを作成し、最初のRFQを送信しましょう。",
+    openBuyerWorkspace: "バイヤーワークスペースを開く",
+    createBuyerAccount: "バイヤーアカウントを作成",
+  },
+  footer: {
+    stayConnected: "最新情報を受け取る",
+    stayConnectedDescription:
+      "Globalbabaをフォローしてカタログ更新や新着製品をチェック。",
+    regionLabel: "地域：",
+    rightsReserved: "Globalbaba. All rights reserved.",
+    privacyPolicy: "プライバシーポリシー",
+    termsOfUse: "利用規約",
+    cookiePreferences: "Cookie設定",
+    accessibility: "アクセシビリティ",
+  },
+};
+
 export const TRANSLATIONS: Record<SupportedLanguage, SiteTranslations> = {
   en: EN_TRANSLATIONS,
   hi: HI_TRANSLATIONS,
   es: ES_TRANSLATIONS,
   fr: FR_TRANSLATIONS,
   de: DE_TRANSLATIONS,
+  ja: JA_TRANSLATIONS,
 };
 
 /**

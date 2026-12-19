@@ -159,6 +159,10 @@ model DeliveryAddress {
 
 model Rfq {
   id               String    @id @default(cuid())
+  rfqRef           String?   @unique
+  parentRfqId      String?
+  revisionNumber   Int       @default(1)
+  rejectedQuoteId  String?
   buyerId          String    @db.Uuid
   title            String
   categoryId       String
@@ -176,12 +180,15 @@ model Rfq {
   updatedAt        DateTime  @updatedAt
 
   buyer           User             @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  parentRfq       Rfq?             @relation("RfqRevisions", fields: [parentRfqId], references: [id], onDelete: SetNull)
+  revisions       Rfq[]            @relation("RfqRevisions")
   quotes          RfqQuote[]
   sourcingThreads SourcingThread[]
   orders          Order[]
 
   @@index([buyerId, status])
   @@index([categoryId])
+  @@index([parentRfqId])
   @@map("rfqs")
 }
 
@@ -199,6 +206,7 @@ model RfqQuote {
   notes              String?     @db.Text
   status             QuoteStatus @default(SUBMITTED)
   validUntil         DateTime?
+  buyerNotifiedAt    DateTime?
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 

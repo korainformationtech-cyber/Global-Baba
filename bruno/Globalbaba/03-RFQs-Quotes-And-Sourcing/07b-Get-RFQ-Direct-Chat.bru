@@ -1,0 +1,27 @@
+meta {
+  name: GET Per-RFQ Direct Chat
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/rfqs/{{rfqId}}/chat
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # Get / Initialize Per-RFQ Direct Chat Thread
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/[rfqId]/chat/route.ts` (`GET`) backed by `getOrCreateBuyerRfqChatThread()` in `src/lib/buyer-rfqs.ts`, and opened by the circular Chat button in `BuyerRfqsPanel.tsx`.
+
+  ## Behavior
+  - Verifies `rfq.buyerId === auth.uid()` (`404` if not found).
+  - Finds or creates the dedicated `SourcingThread` for `(rfqId, buyerId)`.
+  - Resets `unreadBuyerCount = 0` and marks unread `SOURCING_DESK` messages `isRead = true`.
+}

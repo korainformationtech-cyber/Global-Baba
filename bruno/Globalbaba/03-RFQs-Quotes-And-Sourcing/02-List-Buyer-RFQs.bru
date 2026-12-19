@@ -23,13 +23,14 @@ headers {
 docs {
   # List Buyer RFQs
 
-  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/route.ts` (`GET`), while the SSR view/form UI lives in `src/app/buyer/rfqs/page.tsx` backed by `listBuyerRfqs()`.
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/route.ts` (`GET`), while the SSR view/form/quotation UI lives in `src/app/buyer/rfqs/page.tsx` (`BuyerRfqsPanel.tsx`) backed by `listBuyerRfqs()`.
 
   ## Supabase DB Tables Used
   | Supabase Table | Prisma Model | Operation | Notes |
   | :--- | :--- | :--- | :--- |
-  | `public.rfqs` | `Rfq` | `SELECT` | Filtered by `buyerId = auth.uid()` (optional `status`, `categoryId`) |
-  | `public.rfq_quotes` | `RfqQuote` | `COUNT` | Quote count per RFQ only (`internalVendorCode` never selected) |
+  | `public.rfqs` | `Rfq` | `SELECT` | Queries root RFQs (`parentRfqId IS NULL`) with nested `revisions` grouped into `rounds[]` (`Rev 1`, `Rev 2`, ...) |
+  | `public.rfq_quotes` | `RfqQuote` | `SELECT` + `COUNT` | Buyer-safe `quotes[]` projection & `quoteCount` (`internalVendorCode` strictly excluded) |
+  | `public.sourcing_threads` | `SourcingThread` | `SELECT` | Direct per-RFQ chat threads (`sourcingThreads[]` with `messages[]`) |
 
   ## Optional Query Parameters
   - `status`: `OPEN` | `QUOTED` | `AWARDED` | `CLOSED` | `EXPIRED`
@@ -38,7 +39,7 @@ docs {
   ## End-to-End Flow
   1. Client sends `GET /api/buyer/rfqs` (optionally filtered by `?status=` and/or `?categoryId=`) with Bearer token or SSR session cookies.
   2. `authenticateBuyerRequest()` verifies the buyer session (`401` if unauthenticated).
-  3. `listBuyerRfqs(authUser.id, filters)` queries `public.rfqs` scoped strictly to `buyerId = authUser.id`, ordered newest first, with quote counts (`internalVendorCode` is never selected).
+  3. `listBuyerRfqs(authUser.id, filters)` queries root `public.rfqs` (`parentRfqId = null`) scoped strictly to `buyerId = authUser.id`, ordered by latest activity, grouping all child revisions into `rounds[]` (`Rev 1`, `Rev 2`, ...). Top-level `status`, `revisionNumber`, and `quotes[]` reflect the latest round.
   4. Returns `200 OK { rfqs }`.
 
   ## Sample `200 OK` Response
@@ -48,6 +49,10 @@ docs {
     "rfqs": [
       {
         "id": "cm4rfq0001abc",
+        "rfqRef": "A1B2C3D4E5",
+        "parentRfqId": null,
+        "revisionNumber": 1,
+        "rejectedQuoteId": null,
         "buyerId": "{{buyerId}}",
         "title": "2.5 Ton Hydraulic Hand Pallet Jacks (Polyurethane Wheels)",
         "categoryId": "material-handling",
@@ -60,7 +65,23 @@ docs {
         "attachmentUrls": [],
         "deliveryLocation": "Bhiwandi, Maharashtra 421302",
         "status": "QUOTED",
-        "quoteCount": 2,
+        "quoteCount": 1,
+        "quotes": [
+          {
+            "id": "cm4quote0001optA",
+            "rfqId": "cm4rfq0001abc",
+            "optionLabel": "Globalbaba Official Quotation",
+            "unitPrice": "15950.00",
+            "currency": "INR",
+            "moq": 10,
+            "leadTimeDays": 7,
+            "notes": "Managed QC pre-dispatch hydraulic load test included; 12-month seal warranty.",
+            "status": "SUBMITTED",
+            "validUntil": "2026-12-25T00:00:00.000Z",
+            "createdAt": "2026-12-11T14:20:00.000Z",
+            "updatedAt": "2026-12-11T14:20:00.000Z"
+          }
+        ],
         "expiresAt": "2027-01-15T23:59:59.000Z",
         "createdAt": "2026-12-10T11:00:00.000Z",
         "updatedAt": "2026-12-11T14:20:00.000Z"

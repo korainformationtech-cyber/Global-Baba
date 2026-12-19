@@ -1,7 +1,7 @@
 meta {
-  name: [PLANNED - Phase B] POST Sourcing Desk Message
+  name: POST Sourcing Desk Message
   type: http
-  seq: 6
+  seq: 8
 }
 
 post {
@@ -24,9 +24,9 @@ body:json {
 }
 
 docs {
-  # [PLANNED - Phase B] Send Message to Globalbaba Sourcing Desk Thread
+  # Send Message to Globalbaba Sourcing Desk Thread
 
-  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+  **Status:** `Implemented` — Served by `src/app/api/buyer/sourcing-threads/[threadId]/messages/route.ts` (`POST`) backed by `sendBuyerSourcingMessage()` in `src/lib/buyer-rfqs.ts`. Returns `400`, `401`, `404`, or `409` if thread/RFQ is resolved/awarded.
 
   ## Supabase DB Tables Used
   | Supabase Table | Prisma Model | Operation | Notes |

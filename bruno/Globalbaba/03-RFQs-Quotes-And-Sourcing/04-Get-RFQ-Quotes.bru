@@ -1,5 +1,5 @@
 meta {
-  name: [PLANNED - Phase B] GET RFQ Quote Options (Buyer-Safe)
+  name: GET RFQ Quote Options (Buyer-Safe)
   type: http
   seq: 4
 }
@@ -16,9 +16,10 @@ headers {
 }
 
 docs {
-  # [PLANNED - Phase B] Get Curated Globalbaba Quote Options for an RFQ
+  # Get Curated Globalbaba Quote Options for an RFQ
 
-  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/[rfqId]/quotes/route.ts` (`GET`) backed by `listBuyerQuotesForRfq()` in `src/lib/buyer-rfqs.ts`, and rendered directly inside `src/components/buyer/BuyerRfqsPanel.tsx`.
+  **Auth:** Requires verified buyer session (`authenticateBuyerRequest()`); returns `401` if unauthenticated and `404` if the RFQ belongs to a different buyer.
 
   ## Supabase DB Tables Used
   | Supabase Table | Prisma Model | Operation | Notes |
@@ -37,6 +38,8 @@ docs {
   ```json
   {
     "rfqId": "{{rfqId}}",
+    "rfqTitle": "2.5 Ton Hydraulic Hand Pallet Jacks (Polyurethane Wheels)",
+    "rfqStatus": "QUOTED",
     "deskLabel": "Globalbaba Sourcing Desk",
     "quotes": [
       {

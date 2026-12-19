@@ -1,0 +1,47 @@
+meta {
+  name: POST Server Action saveAdminRfqQuoteAction (src/app/actions/admin.ts)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/admin
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  rfqId: {{rfqId}}
+  quoteId: 
+  optionLabel: Globalbaba Official Quotation
+  unitPrice: 15950.00
+  currency: INR
+  moq: 10
+  leadTimeDays: 7
+  validUntil: 2027-01-31
+  internalVendorCode: GB-DESK-INTERNAL
+  notes: Managed QC pre-dispatch load test included; 12-month warranty; GST extra as applicable.
+}
+
+docs {
+  # Save / Update Quotation on Existing Buyer RFQ (`saveAdminRfqQuoteAction`)
+
+  **Status:** `Implemented` — Server Action invoked from the in-app quotation form inside an expanded RFQ row on `/admin` (`src/components/admin/AdminRfqsPanel.tsx`).
+  **Auth:** Requires valid `gb_admin_session` cookie verified by `getAdminSession()` in `src/lib/admin-auth.ts`.
+
+  ## Business Rules Enforced (`upsertRfqQuoteByAdmin` in `src/lib/admin-rfqs.ts`)
+  1. **Buyer RFQ Required & Status Guards:** Admin can ONLY create or update a quotation for an existing buyer RFQ in `public.rfqs` (rejects missing RFQs and `AWARDED` / `CLOSED` / `EXPIRED` RFQs, and blocks editing `REJECTED` quotes to preserve audit history).
+  2. **Transactional Quote + Auto-Status:** Inside `prisma.$transaction`:
+     - Creates a new `public.rfq_quotes` row (or updates an existing `quoteId` belonging to `rfqId`).
+     - Automatically updates `public.rfqs.status = 'QUOTED'`.
+     - Inserts a `QUOTE_RECEIVED` notification in `public.notifications` for `rfq.buyerId`.
+  3. **Buyer Email Notification (`sendBuyerQuoteEmail` in `src/lib/admin-rfq-email.ts`):** After committing the DB transaction, sends a clean B2B notification email (text + HTML, without exposing pricing or full quotation details in the email) to `rfq.buyer.email` via Nodemailer/Brevo SMTP with a CTA link to `/buyer/rfqs` to view the quotation and download the PDF after signing in. On delivery, updates `public.rfq_quotes.buyerNotifiedAt = NOW()`.
+  4. **Cache Revalidation:** Revalidates `/admin`, `/buyer/rfqs`, and `/buyer` so both Admin and Buyer panels immediately reflect `QUOTED` status and the new quotation.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfqs` | `Rfq` | `SELECT` + `UPDATE` | Verifies RFQ exists (`status` not `CLOSED`/`EXPIRED`), then sets `status = 'QUOTED'` |
+  | `public.rfq_quotes` | `RfqQuote` | `INSERT` / `UPDATE` | Stores `optionLabel`, `unitPrice`, `currency`, `moq`, `leadTimeDays`, `validUntil`, `notes`, server-only `internalVendorCode`, and `buyerNotifiedAt` |
+  | `public.notifications` | `Notification` | `INSERT` | Notifies `rfq.buyerId` (`type = 'QUOTE_RECEIVED'`, `href = '/buyer/rfqs'`) |
+}

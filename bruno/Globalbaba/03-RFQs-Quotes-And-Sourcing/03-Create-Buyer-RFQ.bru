@@ -60,7 +60,7 @@ docs {
   1. Buyer submits the RFQ form on `/buyer/rfqs` (`createBuyerRfqAction`) or sends `POST /api/buyer/rfqs`.
   2. Server authenticates the buyer, validates input via `parseCreateRfqInput()`, and enforces `buyerId = authUser.id` and `status = "OPEN"`.
   3. `createBuyerRfq()` inserts into `public.rfqs` and fires `sendAdminNewRfqEmail()` (non-blocking) to notify `ADMIN_NOTIFY_EMAIL` (`globalbabatravels@gmail.com`) via Brevo SMTP.
-  4. Revalidates `/buyer/rfqs` and `/buyer`, then returns `201 Created { rfq }` (or `BuyerRfqActionState` success).
+  4. Revalidates `/buyer/rfqs`, `/buyer`, and `/admin`, then returns `201 Created { rfq }` (or `BuyerRfqActionState` success).
 
   ## Server Behavior
   - Sets `buyerId = buyer.id` and `status = "OPEN"` on the server.

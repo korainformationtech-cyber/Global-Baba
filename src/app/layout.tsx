@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { NavigationProgress } from "@/components/NavigationProgress";
+import { ConsentBanner } from "@/components/ConsentBanner";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -49,6 +50,7 @@ export default function RootLayout({
           <NavigationProgress />
         </Suspense>
         {children}
+        <ConsentBanner />
       </body>
     </html>
   );

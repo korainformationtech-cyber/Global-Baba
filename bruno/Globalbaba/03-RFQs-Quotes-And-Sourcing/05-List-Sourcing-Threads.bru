@@ -1,7 +1,7 @@
 meta {
-  name: [PLANNED - Phase B] GET Sourcing Desk Threads
+  name: GET Sourcing Desk Threads
   type: http
-  seq: 5
+  seq: 7
 }
 
 get {
@@ -16,9 +16,9 @@ headers {
 }
 
 docs {
-  # [PLANNED - Phase B] List Globalbaba Sourcing Desk Threads
+  # List Globalbaba Sourcing Desk Threads
 
-  **Status:** `[PLANNED - Phase B]` — Endpoint does not exist yet in Phase A.
+  **Status:** `Implemented` — Served by `src/app/api/buyer/sourcing-threads/route.ts` (`GET`) backed by `listBuyerSourcingThreads()` in `src/lib/buyer-rfqs.ts`.
 
   ## Supabase DB Tables Used
   | Supabase Table | Prisma Model | Operation | Notes |

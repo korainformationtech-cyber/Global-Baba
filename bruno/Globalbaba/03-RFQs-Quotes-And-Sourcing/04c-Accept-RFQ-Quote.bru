@@ -1,0 +1,60 @@
+meta {
+  name: POST Accept RFQ Quote (Award RFQ)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/buyer/rfqs/{{rfqId}}/quotes/{{quoteId}}/accept
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # Accept Curated Quotation & Award RFQ
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/[rfqId]/quotes/[quoteId]/accept/route.ts` (`POST`) backed by `acceptBuyerQuote()` in `src/lib/buyer-rfqs.ts` (and `acceptBuyerQuoteAction()` in `src/app/actions/buyer-rfqs.ts`).
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfqs` | `Rfq` | `UPDATE` | Conditional atomic lock: `status` `QUOTED` -> `AWARDED` |
+  | `public.rfq_quotes` | `RfqQuote` | `UPDATE` | Chosen quote -> `ACCEPTED`; other quotes on `rfqId` -> `REJECTED` |
+  | `public.sourcing_threads` | `SourcingThread` | `UPDATE` | Linked threads -> `RESOLVED`, `unreadBuyerCount = 0` |
+  | `public.sourcing_messages` | `SourcingMessage` | `UPDATE` | Unread `SOURCING_DESK` messages marked `isRead = true` |
+
+  ## Buyer Portal UI Behavior
+  - Once `AWARDED`, `BuyerRfqsPanel.tsx` renders a premium **"Hurray! Quotation Awarded"** celebratory banner and displays **only the accepted/rewarded quotation** (hiding old rejected rounds/options) with **View Official Quote** and **Download Official PDF** actions.
+
+  ## Concurrency & Expiry Guards
+  - Returns `401 Unauthorized` if unauthenticated.
+  - Returns `404 Not Found` if the RFQ or quote does not exist or belongs to another buyer.
+  - Returns `409 Conflict` if:
+    - The quote `validUntil` timestamp is in the past (`"This quotation has expired. Please request a revised quote."`).
+    - The RFQ is no longer `QUOTED` (e.g. already `AWARDED` on duplicate click).
+    - The quote is no longer `SUBMITTED` or `SHORTLISTED`.
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "rfqId": "{{rfqId}}",
+    "quoteId": "{{quoteId}}",
+    "rfqStatus": "AWARDED",
+    "quoteStatus": "ACCEPTED"
+  }
+  ```
+
+  ## Sample `409 Conflict` Response
+
+  ```json
+  {
+    "error": "This RFQ has already been awarded."
+  }
+  ```
+}

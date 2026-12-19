@@ -218,6 +218,7 @@ async function BuyerDashboardContent() {
                     <th className="px-4 py-3">Category</th>
                     <th className="px-4 py-3">Quantity</th>
                     <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Quotations</th>
                     <th className="px-5 py-3 text-right">Submitted</th>
                   </tr>
                 </thead>
@@ -254,6 +255,22 @@ async function BuyerDashboardContent() {
                           >
                             {rfq.status}
                           </span>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          {rfq.quoteCount > 0 ? (
+                            <Link
+                              href="/buyer/rfqs"
+                              className="inline-flex items-center gap-1 font-semibold text-[#047857] hover:underline dark:text-emerald-400"
+                            >
+                              <span>
+                                View {rfq.quoteCount}{" "}
+                                {rfq.quoteCount === 1 ? "Quote" : "Quotes"}
+                              </span>
+                              <span aria-hidden="true">→</span>
+                            </Link>
+                          ) : (
+                            <span className="text-[#94A3B8]">Awaiting quote</span>
+                          )}
                         </td>
                         <td className="px-5 py-3.5 text-right tabular-nums text-[#475569] dark:text-[#94A3B8]">
                           {formatDate(rfq.createdAt)}

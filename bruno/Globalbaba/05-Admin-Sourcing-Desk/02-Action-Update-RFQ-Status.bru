@@ -29,5 +29,6 @@ docs {
   ## Behavior
   - Validates `status` against `RfqStatus` enum (`OPEN` | `QUOTED` | `AWARDED` | `CLOSED` | `EXPIRED`).
   - Updates `public.rfqs` via `updateRfqStatusByAdmin()` (`src/lib/admin-rfqs.ts`).
-  - Revalidates `/admin` and `/buyer/rfqs` so the buyer immediately sees the updated read-only status badge.
+  - Revalidates `/admin`, `/buyer/rfqs`, and `/buyer` so the buyer immediately sees the updated read-only status badge.
+  - Note: When Admin submits the in-app quotation form (`03-Action-Save-RFQ-Quote.bru`), `status` is automatically transitioned to `QUOTED` inside a transaction.
 }

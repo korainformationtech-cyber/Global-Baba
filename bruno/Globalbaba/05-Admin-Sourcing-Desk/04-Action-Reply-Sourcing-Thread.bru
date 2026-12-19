@@ -1,0 +1,25 @@
+meta {
+  name: POST Server Action replyAdminSourcingThreadAction (src/app/actions/admin.ts)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/admin
+  body: none
+  auth: none
+}
+
+docs {
+  # Admin Reply to Sourcing Desk Thread (`replyAdminSourcingThreadAction`)
+
+  **Status:** `Implemented` — Server Action in `src/app/actions/admin.ts` backed by `replyAdminSourcingThread()` in `src/lib/admin-rfqs.ts` and rendered inside the slide-over `AdminRfqChatDrawer` in `src/components/admin/AdminRfqsPanel.tsx`.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfqs` | `Rfq` | `SELECT` | Rejects if RFQ is `AWARDED`, `CLOSED`, or `EXPIRED` |
+  | `public.sourcing_threads` | `SourcingThread` | `SELECT` + `INSERT`/`UPDATE` | Sets `status = 'WAITING_ON_BUYER'`, increments `unreadBuyerCount`, updates `lastMessageAt` |
+  | `public.sourcing_messages` | `SourcingMessage` | `INSERT` | Inserts message with `senderType = 'SOURCING_DESK'`, `senderUserId = null`, `isRead = false` |
+  | `public.notifications` | `Notification` | `INSERT` | Creates `MESSAGE_RECEIVED` notification for buyer |
+}

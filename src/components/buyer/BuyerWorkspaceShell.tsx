@@ -25,7 +25,7 @@ export function BuyerWorkspaceShell({
 }: BuyerWorkspaceShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F8FAFC]">
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/85 backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0F172A]/85">
         <div className="mx-auto flex min-h-[64px] max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <BrandLogo size="compact" />
@@ -40,10 +40,10 @@ export function BuyerWorkspaceShell({
                   <Link
                     key={item.key}
                     href={item.href}
-                    className={`relative px-3.5 py-2 text-[13.5px] font-semibold transition-colors ${
+                    className={`relative rounded-md px-3.5 py-2 text-[13.5px] font-semibold transition-all duration-200 ease-out active:scale-[0.98] ${
                       isActive
                         ? "text-[#B91C1C] dark:text-[#F87171]"
-                        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
+                        : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]/60 dark:hover:text-[#F8FAFC]"
                     }`}
                   >
                     <span>{item.label}</span>
@@ -62,7 +62,7 @@ export function BuyerWorkspaceShell({
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="inline-flex h-8.5 items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:text-white"
+              className="inline-flex h-8.5 items-center gap-1 rounded-lg border border-black/[0.08] bg-white/90 px-3 text-[12.5px] font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:bg-[#F8FAFC] dark:border-white/[0.09] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:text-white"
             >
               <span>Marketplace</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
@@ -71,7 +71,7 @@ export function BuyerWorkspaceShell({
             <form action={signOutAction}>
               <button
                 type="submit"
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-semibold text-[#475569] transition-colors hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:border-red-900/60 dark:hover:bg-red-950/40 dark:hover:text-[#F87171]"
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white/90 px-3 text-[12.5px] font-semibold text-[#475569] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:border-white/[0.09] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:border-red-900/60 dark:hover:bg-red-950/40 dark:hover:text-[#F87171]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Sign out</span>

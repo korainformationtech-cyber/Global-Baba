@@ -1,0 +1,65 @@
+meta {
+  name: 06 - Implementation Status (Implemented vs Pending)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+  # Globalbaba API & Feature Implementation Status Audit
+
+  > Note: Documentation reference entry in Bruno (`GET {{baseUrl}}` is only a placeholder URL so the `.bru` file opens cleanly in Bruno Desktop).
+
+  ---
+
+  ## 1. Implemented (Live in Codebase)
+
+  | Folder / Entry | Endpoint / Action | Code Location | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `01-Auth-And-Session/01-Auth-Callback` | `GET /auth/callback` | `src/app/auth/callback/route.ts` | OAuth/email code exchange + `syncBuyerUserFromAuth()` |
+  | `01-Auth-And-Session/02-Buyer-Route-Guard-Proxy` | `GET /buyer*` | `src/proxy.ts`, `src/lib/auth.ts` | Cookie refresh + `requireBuyer()` guard |
+  | `01-Auth-And-Session/03..06` | Auth Server Actions | `src/app/actions/auth.ts` | SignIn, SignUp, Password Reset, SignOut |
+  | `02-Buyer-Profile-And-Addresses/01-Get-Buyer-Profile` | `GET /api/buyer/profile` | `src/app/api/buyer/profile/route.ts` | Authenticated buyer + company profile |
+  | `02-Buyer-Profile-And-Addresses/02-Update-Buyer-Profile` | `PATCH /api/buyer/profile` | `src/app/api/buyer/profile/route.ts`, `src/app/actions/buyer-profile.ts` | Profile, company, GSTIN, language/currency updates |
+  | `03-RFQs-Quotes-And-Sourcing/02-List-Buyer-RFQs` | `GET /api/buyer/rfqs` | `src/app/api/buyer/rfqs/route.ts`, `src/lib/buyer-rfqs.ts` | Lists root RFQs with nested `rounds[]` (`Rev 1`, `Rev 2`, ...) + buyer-safe `quotes[]` (`internalVendorCode` excluded) |
+  | `03-RFQs-Quotes-And-Sourcing/03-Create-Buyer-RFQ` | `POST /api/buyer/rfqs` | `src/app/api/buyer/rfqs/route.ts`, `src/app/actions/buyer-rfqs.ts` | Creates buyer RFQ (`status = OPEN`) + admin email alert |
+  | `03-RFQs-Quotes-And-Sourcing/04-Get-RFQ-Quotes` | `GET /api/buyer/rfqs/[rfqId]/quotes` | `src/app/api/buyer/rfqs/[rfqId]/quotes/route.ts` | Buyer-scoped quote options (`401` unauth, `404` other buyer, `internalVendorCode` excluded) |
+  | `03-RFQs-Quotes-And-Sourcing/04b-Download-Quote-PDF` | `GET /api/buyer/rfqs/[rfqId]/quotes/[quoteId]/pdf` | `src/app/api/buyer/rfqs/[rfqId]/quotes/[quoteId]/pdf/route.ts`, `src/lib/quote-pdf.ts` | Authenticated buyer-only PDF download & inline view (`?view=1`) |
+  | `03-RFQs-Quotes-And-Sourcing/04c-Accept-RFQ-Quote` | `POST /api/buyer/rfqs/[rfqId]/quotes/[quoteId]/accept` | `src/app/api/buyer/rfqs/[rfqId]/quotes/[quoteId]/accept/route.ts`, `src/components/buyer/BuyerRfqsPanel.tsx` | Atomic quote acceptance (`AWARDED`), rejects competing quotes, resolves thread, emails Admin, and renders premium Hurray + rewarded-only view |
+  | `03-RFQs-Quotes-And-Sourcing/04d-Reject-Negotiate-RFQ-Quote` | `POST /api/buyer/rfqs/[rfqId]/quotes/[quoteId]/reject` | `src/app/api/buyer/rfqs/[rfqId]/quotes/[quoteId]/reject/route.ts`, `/buyer/rfqs/[rfqId]/negotiate` | **Negotiate** button: marks chosen quote `REJECTED`, keeps parent RFQ `QUOTED` until `validUntil` passes, and creates a new `OPEN` Revision RFQ (`parentRfqId`, `revisionNumber`) |
+  | `03-RFQs-Quotes-And-Sourcing/04e-Decline-Reject-Deal` | `POST /api/buyer/rfqs/[rfqId]/quotes/[quoteId]/decline` | `src/app/api/buyer/rfqs/[rfqId]/quotes/[quoteId]/decline/route.ts`, `rejectBuyerDealAction` | **Reject** button: declines the deal outright, marks active quotes `REJECTED`, closes `rfqs.status = CLOSED`, resolves thread, and emails Admin |
+  | `03-RFQs-Quotes-And-Sourcing/05-List-Sourcing-Threads` | `GET /api/buyer/sourcing-threads` | `src/app/api/buyer/sourcing-threads/route.ts`, `src/lib/buyer-rfqs.ts` | Lists buyer's Globalbaba Sourcing Desk threads (`public.sourcing_threads`) |
+  | `03-RFQs-Quotes-And-Sourcing/06-Send-Sourcing-Message` | `POST /api/buyer/sourcing-threads/[threadId]/messages` | `src/app/api/buyer/sourcing-threads/[threadId]/messages/route.ts`, `src/lib/buyer-rfqs.ts` | Sends buyer message (`WAITING_ON_DESK`), resets `unreadBuyerCount = 0` |
+  | `03-RFQs-Quotes-And-Sourcing/07-RFQ-Direct-Chat` | `POST /api/buyer/rfqs/[rfqId]/chat` | `src/app/api/buyer/rfqs/[rfqId]/chat/route.ts`, `src/components/buyer/BuyerRfqsPanel.tsx` | Sends direct buyer message in per-RFQ slide-over Chat Drawer (independent of quote rejection) |
+  | `03-RFQs-Quotes-And-Sourcing/07b-Get-RFQ-Direct-Chat` | `GET /api/buyer/rfqs/[rfqId]/chat` | `src/app/api/buyer/rfqs/[rfqId]/chat/route.ts`, `src/lib/buyer-rfqs.ts` | Loads/initializes per-RFQ chat thread & clears `unreadBuyerCount` |
+  | `05-Admin-Sourcing-Desk/01-Action-Admin-SignIn` | `adminSignInAction` | `src/app/actions/admin.ts`, `src/lib/admin-auth.ts` | HMAC cookie session for `/admin` |
+  | `05-Admin-Sourcing-Desk/04-Action-Admin-SignOut` | `adminSignOutAction` | `src/app/actions/admin.ts`, `src/lib/admin-auth.ts` | Clears `gb_admin_session` cookie & redirects to `/admin/login` |
+  | `05-Admin-Sourcing-Desk/02-Action-Update-RFQ-Status` | `updateAdminRfqStatusAction` | `src/app/actions/admin.ts`, `src/lib/admin-rfqs.ts` | Manual RFQ status update on `/admin` |
+  | `05-Admin-Sourcing-Desk/03-Action-Save-RFQ-Quote` | `saveAdminRfqQuoteAction` | `src/app/actions/admin.ts`, `src/lib/admin-rfq-email.ts`, `src/components/admin/AdminRfqsPanel.tsx` | In-app Admin quote creation/revision (blocks `AWARDED` & preserves `REJECTED` quotes) + sets `rfqs.status = QUOTED` + updates `SourcingThread` (`WAITING_ON_BUYER`) + emails buyer |
+  | `05-Admin-Sourcing-Desk/04-Action-Reply-Sourcing-Thread` | `replyAdminSourcingThreadAction` | `src/app/actions/admin.ts`, `src/lib/admin-rfqs.ts` | Admin reply on `SourcingThread` (`WAITING_ON_BUYER`, increments `unreadBuyerCount`, inserts `MESSAGE_RECEIVED` notification) |
+
+  ---
+
+  ## 2. Pending (`[PLANNED - Phase B]`)
+
+  | Folder / Entry | Planned Endpoint | Purpose |
+  | :--- | :--- | :--- |
+  | `02-Buyer-Profile-And-Addresses/03-List-Delivery-Addresses` | `GET /api/buyer/addresses` | List warehouse/billing addresses (`public.delivery_addresses`) |
+  | `02-Buyer-Profile-And-Addresses/04-Create-Delivery-Address` | `POST /api/buyer/addresses` | Create delivery/billing address with default toggle |
+  | `03-RFQs-Quotes-And-Sourcing/01-Get-Buyer-Overview` | `GET /api/buyer/overview` | JSON KPIs endpoint (SSR overview currently runs in `src/app/buyer/page.tsx`) |
+  | `04-Orders-Cart-And-Notifications/01-List-Buyer-Orders` | `GET /api/buyer/orders` | List purchase orders (`public.orders`) |
+  | `04-Orders-Cart-And-Notifications/02-Get-Order-Detail` | `GET /api/buyer/orders/[orderId]` | Single order + `order_items` detail |
+  | `04-Orders-Cart-And-Notifications/03-Get-Buyer-Cart` | `GET /api/buyer/cart` | Persistent DB cart (`public.cart_items`; currently client state in `CartPopover.tsx`) |
+  | `04-Orders-Cart-And-Notifications/04-Get-Saved-Items` | `GET /api/buyer/saved` | Bookmarked products, categories, sourcing options (`public.saved_items`) |
+  | `04-Orders-Cart-And-Notifications/05-Get-Notifications` | `GET /api/buyer/notifications` | List buyer notifications (`public.notifications` — rows now written on admin quote send) |
+  | `04-Orders-Cart-And-Notifications/06-Mark-Notifications-Read` | `PATCH /api/buyer/notifications` | Mark buyer notifications as read |
+}

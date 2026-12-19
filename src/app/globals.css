@@ -7,7 +7,7 @@
   --foreground: #0f172a;
   --muted-foreground: #475569;
   --surface: #ffffff;
-  --border-hairline: #e2e8f0;
+  --border-hairline: rgba(15, 23, 42, 0.08);
   --brand-crimson: #b91c1c;
   --brand-crimson-hover: #991b1b;
   --trust-emerald: #047857;
@@ -18,7 +18,7 @@
   --foreground: #f8fafc;
   --muted-foreground: #94a3b8;
   --surface: #0f172a;
-  --border-hairline: #1e293b;
+  --border-hairline: rgba(148, 163, 184, 0.14);
 }
 
 @theme inline {
@@ -29,10 +29,38 @@
   --font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   background-color: var(--background);
   color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  border-color: var(--border-hairline);
+}
+
+/* Thin, modern scrollbars across chat drawers and lists */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
 }
 
 body,
@@ -115,6 +143,17 @@ body,
   }
 }
 
+@keyframes gb-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @keyframes gb-progress-bar {
   0% {
     transform: translateX(-100%);
@@ -133,10 +172,18 @@ body,
   input,
   select,
   textarea {
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   button:not(:disabled):active {
-    transform: scale(0.99);
+    transform: scale(0.985);
   }
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
 }

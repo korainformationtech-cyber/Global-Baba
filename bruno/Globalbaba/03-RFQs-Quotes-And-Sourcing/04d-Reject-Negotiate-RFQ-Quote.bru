@@ -1,0 +1,64 @@
+meta {
+  name: POST Negotiate Quote & Create Revision RFQ
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/buyer/rfqs/{{rfqId}}/quotes/{{quoteId}}/reject
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "quantity": 25,
+    "targetUnitPrice": "14800.00",
+    "currency": "INR",
+    "deliveryLocation": "Bhiwandi Warehouse, Maharashtra",
+    "reason": "Need unit price under INR 14,800 with 18% GST tax invoice included."
+  }
+}
+
+docs {
+  # Reject Quotation & Create Negotiated Revision RFQ (Rev N+1)
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/[rfqId]/quotes/[quoteId]/reject/route.ts` (`POST`) backed by `createNegotiationRevisionRfq()` in `src/lib/buyer-rfqs.ts` (and `createNegotiationRevisionRfqAction()` on `/buyer/rfqs/[rfqId]/negotiate`).
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfq_quotes` | `RfqQuote` | `UPDATE` | Marks only the chosen quote `REJECTED` (other quote options stay active) |
+  | `public.rfqs` | `Rfq` | `SELECT` + `INSERT` | Keeps parent RFQ `QUOTED` until its `validUntil` passes, and inserts new `OPEN` Revision RFQ (`parentRfqId = rootRfq.id`, `revisionNumber = max + 1`, `rejectedQuoteId`) rendered inside the root RFQ's `Rev 1 / Rev 2` accordion |
+
+  ## Separation from Direct Chat
+  - Rejecting / negotiating creates a **new Revision RFQ** (`Rev 2`, `Rev 3`, ...) — it does **not** write to `sourcing_threads`.
+  - Direct buyer ↔ Sourcing Desk messaging uses `GET`/`POST /api/buyer/rfqs/{{rfqId}}/chat`.
+
+  ## Sample `201 Created` Response
+
+  ```json
+  {
+    "newRfq": {
+      "id": "cm4rfq0002rev2",
+      "rfqRef": "A1B2C3D4E5",
+      "parentRfqId": "{{rfqId}}",
+      "revisionNumber": 2,
+      "rejectedQuoteId": "{{quoteId}}",
+      "status": "OPEN",
+      "quantity": 25,
+      "targetUnitPrice": "14800.00",
+      "currency": "INR"
+    },
+    "oldRfqId": "{{rfqId}}",
+    "oldRfqStatus": "QUOTED",
+    "rejectedQuoteId": "{{quoteId}}"
+  }
+  ```
+}

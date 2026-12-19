@@ -83,6 +83,7 @@ export async function POST(request: NextRequest) {
 
   revalidatePath("/buyer/rfqs");
   revalidatePath("/buyer");
+  revalidatePath("/admin");
 
   return NextResponse.json({ rfq: result.data }, { status: 201 });
 }

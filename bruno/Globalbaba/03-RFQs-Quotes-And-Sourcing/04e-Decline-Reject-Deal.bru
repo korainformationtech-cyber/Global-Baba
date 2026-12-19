@@ -1,0 +1,56 @@
+meta {
+  name: POST Reject Deal & Close RFQ
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/buyer/rfqs/{{rfqId}}/quotes/{{quoteId}}/decline
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "reason": "Decided not to proceed with this procurement at this time."
+  }
+}
+
+docs {
+  # Reject Deal & Close RFQ Outright
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/[rfqId]/quotes/[quoteId]/decline/route.ts` (`POST`) backed by `rejectBuyerDeal()` in `src/lib/buyer-rfqs.ts` (and `rejectBuyerDealAction()` from the **Reject** button on `/buyer/rfqs`).
+
+  ## Difference Between Reject & Negotiate
+  - **Reject Deal (`POST .../decline`):** Buyer declines the deal completely. Marks all active quotes on the RFQ `REJECTED`, sets `rfqs.status = CLOSED`, resolves linked `sourcing_threads`, and emails Admin. **No new revision RFQ is created.**
+  - **Negotiate (`POST .../reject`):** Buyer wants a revised quote. Marks only the chosen quote `REJECTED` and creates a new `OPEN` Revision RFQ (`Rev N+1`) via `/buyer/rfqs/[rfqId]/negotiate`.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfq_quotes` | `RfqQuote` | `UPDATE` | Marks chosen quote and any other active `SUBMITTED`/`SHORTLISTED` options `REJECTED` |
+  | `public.rfqs` | `Rfq` | `UPDATE` | Conditional atomic update `QUOTED -> CLOSED` (appends optional `[Deal Rejected by Buyer]` reason to `specifications`) |
+  | `public.sourcing_threads` | `SourcingThread` | `UPDATE` | Marks linked threads `RESOLVED` and clears `unreadBuyerCount = 0` |
+
+  ## Sample `200 OK` Response
+
+  ```json
+  {
+    "rfqId": "{{rfqId}}",
+    "quoteId": "{{quoteId}}",
+    "rfqStatus": "CLOSED",
+    "quoteStatus": "REJECTED"
+  }
+  ```
+
+  ## Error Codes
+  - `401 Unauthorized` — Missing or invalid buyer session / Bearer token
+  - `404 Not Found` — RFQ or quotation not found or owned by another buyer
+  - `409 Conflict` — RFQ already `AWARDED` / `CLOSED`, not in `QUOTED` state, or quote no longer active
+}

@@ -12,7 +12,7 @@ import {
   FileText,
   Info,
   Lock,
-  Mail,
+  Mail, 
   Pencil,
   Phone,
   User,

@@ -1,0 +1,46 @@
+meta {
+  name: GET Download Quotation PDF (Buyer Auth Required)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/buyer/rfqs/{{rfqId}}/quotes/{{quoteId}}/pdf
+  body: none
+  auth: none
+}
+
+params:query {
+  ~view: 1
+}
+
+headers {
+  Accept: application/pdf,application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  # Download or View Buyer Quotation PDF
+
+  **Status:** `Implemented` — Served by `src/app/api/buyer/rfqs/[rfqId]/quotes/[quoteId]/pdf/route.ts` (`GET`), using `getBuyerQuoteForPdf()` (`src/lib/buyer-rfqs.ts`) and `generateQuotationPdfBytes()` (`src/lib/quote-pdf.ts`).
+  **Auth & Ownership Rules:**
+  - Strictly requires an authenticated buyer session (`authenticateBuyerRequest()` via SSR cookies or `Authorization: Bearer {{accessToken}}`) -> returns `401 Unauthorized` if unauthenticated.
+  - Strictly enforces ownership (`rfqQuote.id = quoteId` AND `rfqQuote.rfqId = rfqId` AND `rfq.buyerId = authUser.id`) -> returns `404 Not Found` if the quote belongs to another buyer or does not exist.
+  - Sets `Cache-Control: private, no-store, max-age=0` and `X-Content-Type-Options: nosniff`.
+  - Strictly excludes `internalVendorCode` from both DB selection and PDF output.
+
+  ## Optional Query Parameters
+  - `view=1` (or `disposition=inline`): Sets `Content-Disposition: inline` so the browser opens the PDF in a tab instead of forcing a file download.
+
+  ## Supabase DB Tables Used
+  | Supabase Table | Prisma Model | Operation | Notes |
+  | :--- | :--- | :--- | :--- |
+  | `public.rfq_quotes` | `RfqQuote` | `SELECT` | `BUYER_QUOTE_SELECT` only (`internalVendorCode` never selected) |
+  | `public.rfqs` | `Rfq` | `SELECT` | Joined to enforce `rfq.buyerId = auth.uid()` and load RFQ specs |
+  | `public.users` + `public.buyer_profiles` | `User`, `BuyerProfile` | `SELECT` | Loads buyer company, contact, and GSTIN for the quotation header |
+
+  ## Response
+  - `200 OK` (`Content-Type: application/pdf`, `Content-Disposition: attachment; filename="Globalbaba-Quotation-<REF>.pdf"`)
+  - `401 Unauthorized` if not logged in as a buyer
+  - `404 Not Found` if RFQ/quote does not exist or belongs to another buyer
+}

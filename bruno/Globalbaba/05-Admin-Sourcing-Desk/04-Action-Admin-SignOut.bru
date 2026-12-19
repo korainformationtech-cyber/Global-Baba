@@ -1,0 +1,18 @@
+meta {
+  name: POST Server Action adminSignOutAction (src/app/actions/admin.ts)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/admin
+  body: none
+  auth: none
+}
+
+docs {
+  # Admin Sign Out (`adminSignOutAction`)
+
+  **Status:** `Implemented` — Server Action in `src/app/actions/admin.ts`.
+  **Behavior:** Calls `clearAdminSessionCookie()` (`src/lib/admin-auth.ts`) to clear the `gb_admin_session` cookie and redirects to `/admin/login`.
+}
